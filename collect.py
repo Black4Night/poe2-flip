@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Hourly collector: poe.ninja PoE2 economy -> data/history.json (run by GitHub Actions)."""
-import json, os, sys, time, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 BASE = "https://poe.ninja/poe2/api/economy"
 UA = "poe2-flip-collector/0.1 (https://github.com/Black4Night/poe2-flip)"
 TYPES = ["Currency", "Fragments", "Essences", "Runes", "Ritual", "Abyss", "UncutGems",
          "SoulCores", "Expedition", "Delirium", "Breach", "Verisium", "LineageSupportGems", "Idols"]
-OUT = "data/history.json"
+MAX_LEAGUES = 4                      # how many leagues from poe.ninja to track
+IDX = "data/leagues.json"
+OLD = "data/history.json"            # file from the single-league version (migrated automatically)
 
 def get(path):
     with urllib.request.urlopen(urllib.request.Request(BASE + path, headers={"User-Agent": UA}), timeout=30) as r:
@@ -30,6 +32,18 @@ def prune(h, now):  # full detail 7d, 6h buckets to 30d, daily after
         if b not in seen: seen.add(b); out.append(r)
     return out
 
+def meta(d):  # id -> {"n": in-game name, "i": image path/url}; accepts core.items and top-level items
+    out = {}
+    for src in (d.get("core", {}).get("items"), d.get("items")):
+        if isinstance(src, dict): src = [{"id": k, **(v if isinstance(v, dict) else {"name": str(v)})} for k, v in src.items()]
+        for x in src or []:
+            if isinstance(x, dict) and x.get("id") is not None:
+                v = {"n": x.get("name") or x.get("text"), "i": x.get("image") or x.get("icon")}
+                out.setdefault(str(x["id"]), {}).update({k: y for k, y in v.items() if y})
+    return out
+
+def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
 def update(store, league, now, fetch):
     if store.get("league") != league: store = {"league": league, "items": {}}
     n = 0
@@ -38,32 +52,46 @@ def update(store, league, now, fetch):
         except Exception as e: print("skip", t, e); continue
         core = d.get("core", {}); p = core.get("primary")
         store["primary"] = (p.get("name") or p.get("id")) if isinstance(p, dict) else (p or store.get("primary", "?"))
-        items = core.get("items", [])
-        if isinstance(items, dict): items = [{"id": k, **(v if isinstance(v, dict) else {"name": str(v)})} for k, v in items.items()]
-        names = {str(x.get("id")): x.get("name") for x in items}
+        mt = meta(d)
         for l in d.get("lines", []):
             pv = num(l.get("primaryValue"))
             if pv is None: continue
             i = str(l["id"]); n += 1
-            it = store["items"].setdefault(f"{t}|{i}", {"n": names.get(i) or i, "t": t, "h": [], "s": []})
-            it["n"] = names.get(i) or it["n"]; it["s"] = [sig(x) for x in spark_list(l.get("sparkline"))]
+            m = mt.get(i, {})
+            it = store["items"].setdefault(f"{t}|{i}", {"n": m.get("n") or i, "t": t, "i": m.get("i", ""), "h": [], "s": []})
+            if m.get("n"): it["n"] = m["n"]
+            if m.get("i"): it["i"] = m["i"]
+            it["s"] = [sig(x) for x in spark_list(l.get("sparkline"))]
             vol = round(num(l.get("volumePrimaryValue")) or 0, 2); h = it["h"]
             if not h or h[-1][1] != sig(pv) or h[-1][2] != vol: h.append([now, sig(pv), vol])
             it["h"] = prune(h, now)
     if n: store["updated"] = now
     return store, n
 
+def main():
+    now = int(time.time()); os.makedirs("data", exist_ok=True)
+    cur = get("/leagues")[:MAX_LEAGUES]
+    idx = json.load(open(IDX, encoding="utf-8")) if os.path.exists(IDX) else {"leagues": []}
+    known = {l["id"]: l for l in idx["leagues"]}
+    for l in known.values(): l["active"] = False      # old leagues stay as archive
+    total = 0
+    for lg in cur:
+        lid = lg["id"]; path = f"data/h-{slug(lid)}.json"
+        if not os.path.exists(path) and os.path.exists(OLD):
+            if json.load(open(OLD, encoding="utf-8")).get("league") == lid: os.replace(OLD, path)
+        store = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+        def fetch(t, lid=lid):
+            time.sleep(1.5)
+            return get(f"/exchange/current/overview?league={urllib.parse.quote(lid)}&type={t}")
+        store, n = update(store, lid, now, fetch)
+        if n:
+            json.dump(store, open(path, "w", encoding="utf-8"), separators=(",", ":")); total += n
+        known[lid] = {"id": lid, "name": lg.get("name") or lid, "file": f"h-{slug(lid)}.json", "active": True}
+        print("league", lid, n, "lines")
+    if not total: sys.exit("no data fetched")
+    idx.update(leagues=list(known.values()), updated=now)
+    json.dump(idx, open(IDX, "w", encoding="utf-8"), separators=(",", ":"))
+    if os.path.exists(OLD): os.remove(OLD)
+
 if __name__ == "__main__":
-    now = int(time.time())
-    league = get("/leagues")[0]["id"]
-    store = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else {}
-    if store.get("league") not in (None, league):  # new league: archive the old file
-        os.replace(OUT, f"data/archive-{store['league']}.json".replace(" ", "_"))
-    def fetch(t):
-        time.sleep(1.5)
-        return get(f"/exchange/current/overview?league={urllib.parse.quote(league)}&type={t}")
-    store, n = update(store, league, now, fetch)
-    if not n: sys.exit("no data fetched")
-    os.makedirs("data", exist_ok=True)
-    json.dump(store, open(OUT, "w", encoding="utf-8"), separators=(",", ":"))
-    print("ok", league, n, "lines")
+    main()
