@@ -1,0 +1,70 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>PoE2 Flip</title><style>
+:root{--bg:#0e0c0a;--p:#1a1612;--g:#c8a96a;--t:#d8cfbf;--m:#8a8070;--up:#6fd08c;--dn:#e0705a;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:13px system-ui;display:flex;height:100vh}
+#l{flex:1;overflow:auto;padding:12px;min-width:0}#r{width:400px;background:var(--p);border-left:1px solid #3a3226;padding:14px;overflow:auto}
+h1{color:var(--g);font-size:15px;margin:0 0 8px}input,select,button{background:#241e17;color:var(--t);border:1px solid #4a3f2e;padding:5px;border-radius:3px}
+button{cursor:pointer;color:var(--g)}table{width:100%;border-collapse:collapse;margin-top:8px}
+th{color:var(--m);text-align:right;cursor:pointer;position:sticky;top:0;background:var(--bg);padding:4px}td{padding:4px;text-align:right;border-top:1px solid #241e17}
+th:first-child,td:first-child{text-align:left}tr:hover{background:#241e17;cursor:pointer}.up{color:var(--up)}.dn{color:var(--dn)}.v{color:var(--g)}
+.al{background:#3a1f18;border:1px solid var(--dn);padding:6px;margin:6px 0;border-radius:3px}.fl{color:var(--dn);font-size:11px}.w{cursor:pointer;color:var(--m)}.w.on{color:var(--g)}
+canvas{width:100%;height:150px;background:#120f0c;border-radius:4px}label{display:block;margin:6px 0;color:var(--m)}label input{width:90px;float:right}
+#sim{margin-top:10px;padding:8px;border:1px solid #3a3226;border-radius:4px}#meta{color:var(--m);font-weight:400}
+@media(max-width:800px){body{flex-direction:column;height:auto}#r{width:auto}}</style>
+<div id=l><h1>INVESTMENT / FLIPPING <span id=meta></span></h1><div id=al></div>
+<input id=q placeholder="search" oninput=draw()> <select id=ty onchange=draw()><option value="">All</option></select>
+<select id=vd onchange=draw()><option value="">Any verdict</option><option>Strong candidate</option><option>Worth watching</option></select>
+<button onclick=load()>Reload</button><table><thead><tr id=hd></tr></thead><tbody id=tb></tbody></table></div>
+<div id=r><h1 id=dn>Select an item</h1><canvas id=cv width=370 height=150></canvas><div id=dd></div>
+<div id=sim><b>Profit simulation</b><label>Quantity<input id=sq value=10 oninput=sim()></label><label>Buy price<input id=sb oninput=sim()></label>
+<label>Expected rise %<input id=sp value=5 oninput=sim()></label><label>Sell fee/slippage %<input id=sf value=2 oninput=sim()></label><div id=so></div>
+<button onclick=addTrade()>Add position (qty × buy price)</button></div><div id=pf></div>
+<p><button onclick=exp()>Export my data</button> <button onclick=imp()>Import</button></p></div>
+<script>
+const BR='main',m=location.hostname.match(/^(.+)\.github\.io$/),rp=location.pathname.split('/')[1];
+const SRC=m&&rp?`https://raw.githubusercontent.com/${m[1]}/${rp}/${BR}/data/history.json`:'data/history.json';
+const LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let D=[],J=null,S={k:'score',d:-1},cur=null,W=LS('w',{}),T=LS('t',[]);const seen=new Set();
+const C=[['name','Item'],['price','Price'],['c24','24h'],['c7','7d'],['c30','30d'],['vol','Volume'],['liq','Liq'],['verdict','Conclusion'],['score','Score'],['risk','Risk'],['flags','Flags']];
+const f=(x,n=2)=>x==null?'—':(+x).toFixed(n),cl=x=>x==null?'':x>0?'up':'dn',pct=(a,b)=>a?(b/a-1)*100:null;
+hd.innerHTML=C.map(c=>`<th onclick="S={k:'${c[0]}',d:S.k=='${c[0]}'?-S.d:-1};draw()">${c[1]}</th>`).join('');
+function calc(J){const now=J.updated,out=[];
+for(const[k,it]of Object.entries(J.items)){const h=it.h;if(!h.length)continue;const L=h[h.length-1],price=L[1],vol=L[2];
+const ch=s=>{let o=null;for(const r of h){if(r[0]<=now-s)o=r;else break}return o?pct(o[1],price):null};
+const sp=it.s&&it.s.length>2?it.s:h.map(r=>r[1]);let c7=ch(604800);if(c7==null&&sp.length>1)c7=pct(sp[0],sp[sp.length-1]);
+const st=[];for(let i=1;i<sp.length;i++)if(sp[i-1])st.push(sp[i]/sp[i-1]-1);const mu=st.reduce((a,b)=>a+b,0)/(st.length||1);
+const vola=st.length>2?Math.sqrt(st.reduce((a,b)=>a+(b-mu)**2,0)/st.length):0,pv=h.length>1?h[h.length-2]:null;
+out.push({k,name:it.n,type:it.t,price,vol,c24:ch(86400),c7,c30:ch(2592000),vola,n:h.length,h,d1:pv?pct(pv[1],price):null,vch:pv&&pv[2]?pct(pv[2],vol):null})}
+const rank=a=>{const s=[...a].sort((x,y)=>x-y),n=Math.max(1,s.length-1);return a.map(v=>100*s.indexOf(v)/n)};
+const lq=rank(out.map(o=>o.vol)),rk=rank(out.map(o=>o.vola));
+out.forEach((o,i)=>{const l=Math.round(lq[i]),r=Math.round(rk[i]),mom=Math.max(0,Math.min(100,50+(o.c7||0)*2));
+o.liq=l;o.risk=r;o.score=Math.round(.45*l+.3*(100-r)+.25*mom);
+o.verdict=o.score>=75&&r<40?'Strong candidate':r>=75?'Too risky':l<20?'Illiquid':o.score>=60?'Worth watching':'Skip';
+const fl=[];if(l<20)fl.push('thin');if(r>=75)fl.push('volatile');if((o.d1!=null&&Math.abs(o.d1)>=15)||(o.c24!=null&&Math.abs(o.c24)>=30))fl.push('spike');if(o.n<6)fl.push('short history');o.flags=fl.join(', ');
+const th=W[o.k];o.watch=th;o.alert=null;if(th!=null){if(o.d1!=null&&Math.abs(o.d1)>=th)o.alert=`price ${o.d1>0?'+':''}${f(o.d1,1)}% vs previous change`;else if(o.vch!=null&&o.vch>=100)o.alert=`volume +${f(o.vch,0)}% (price still flat)`}});return out}
+async function load(){try{const r=await fetch(SRC+'?t='+Date.now());if(!r.ok)throw Error(r.status+' '+SRC);J=await r.json()}catch(e){meta.textContent=' · cannot load data: '+e.message;return}
+D=calc(J);const age=(Date.now()/1e3-J.updated)/3600;
+meta.textContent=` ${J.league} · prices in ${J.primary} · ${D.length} items · data ${new Date(J.updated*1e3).toLocaleString()}${age>3?' ⚠ collector may be stopped':''}`;
+const ts=[...new Set(D.map(d=>d.type))];if(ty.options.length==1)ts.forEach(t=>ty.add(new Option(t,t)));draw();alerts();port()}
+function draw(){let r=D.filter(d=>(!ty.value||d.type==ty.value)&&(!vd.value||d.verdict==vd.value)&&d.name.toLowerCase().includes(q.value.toLowerCase()));
+const k=S.k,s=typeof D[0]?.[k]=='string'?-1:1;r.sort((a,b)=>((a[k]??-1e18)>(b[k]??-1e18)?1:-1)*S.d*s*-1);
+tb.innerHTML=r.slice(0,300).map(d=>`<tr onclick='pick(${JSON.stringify(d.k)})'><td><span class="w ${d.watch!=null?'on':''}" onclick='event.stopPropagation();wt(${JSON.stringify(d.k)})'>★</span> ${d.name}</td><td>${f(d.price)}</td><td class=${cl(d.c24)}>${f(d.c24,1)}%</td><td class=${cl(d.c7)}>${f(d.c7,1)}%</td><td class=${cl(d.c30)}>${f(d.c30,1)}%</td><td>${f(d.vol,0)}</td><td>${d.liq}</td><td class=v>${d.verdict}</td><td>${d.score}</td><td>${d.risk}</td><td class=fl>${d.flags}</td></tr>`).join('')}
+function pick(k){cur=D.find(d=>d.k==k);dn.textContent=cur.name;sb.value=cur.price.toFixed(3);chart(cur.h);
+dd.innerHTML=`<p>Score <b class=v>${cur.score}</b> · Liquidity ${cur.liq} · Risk ${cur.risk} · ${cur.n} points<br>Verdict: <b class=v>${cur.verdict}</b><br><span class=fl>${cur.flags?'⚠ '+cur.flags:''}</span></p><p style="color:var(--m)">Price is a poe.ninja mid-price, not a live spread. Check the in-game Currency Exchange before committing.</p>`;sim()}
+function chart(h){const c=cv.getContext('2d');c.clearRect(0,0,370,150);if(h.length<2){c.fillStyle='#8a8070';c.fillText('Not enough history yet',130,75);return}
+const p=h.map(x=>x[1]),mn=Math.min(...p),mx=Math.max(...p),t0=h[0][0],t1=h[h.length-1][0]||1;c.strokeStyle='#c8a96a';c.beginPath();
+h.forEach((x,i)=>{const X=5+(x[0]-t0)/((t1-t0)||1)*360,Y=140-(x[1]-mn)/((mx-mn)||1)*125;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.stroke()}
+function sim(){if(!cur)return;const q=+sq.value,b=+sb.value,u=+sp.value/100,fee=+sf.value/100,s=b*(1+u)*(1-fee);so.innerHTML=`Invest ${f(q*b)} → sell ${f(q*s)}<br>Profit <b class=${cl(q*(s-b))}>${f(q*(s-b))}</b> (${f((s/b-1)*100,1)}%)`}
+function wt(k){if(W[k]!=null)delete W[k];else{const t=prompt('Alert when price moves by this % vs previous change:',5);if(t===null)return;W[k]=+t||5;if(window.Notification&&Notification.permission=='default')Notification.requestPermission()}SV('w',W);D=calc(J);draw();alerts()}
+function alerts(){const a=D.filter(d=>d.alert);al.innerHTML=a.map(d=>`<div class=al>🔔 <b>${d.name}</b>: ${d.alert}</div>`).join('');
+a.forEach(d=>{const k=d.k+d.alert+J.updated;if(!seen.has(k)){seen.add(k);if(window.Notification&&Notification.permission=='granted')new Notification('PoE2 Flip',{body:d.name+': '+d.alert})}})}
+function addTrade(){if(!cur)return;T.push({id:Date.now(),k:cur.k,qty:+sq.value,buy:+sb.value,ts:Date.now()/1e3});SV('t',T);port()}
+function sell(id){const t=T.find(x=>x.id==id),o=D.find(d=>d.k==t.k),s=prompt('Sell price per unit:',o?o.price:t.buy);if(s===null)return;t.sell=+s;t.sts=Date.now()/1e3;SV('t',T);port()}
+function del(id){T=T.filter(x=>x.id!=id);SV('t',T);port()}
+function port(){let cost=0,val=0,op=0,re=0;const rows=T.slice().reverse().map(t=>{const o=D.find(d=>d.k==t.k),now=o?o.price:null,nm=o?o.name:t.k;let pnl=null;
+if(t.sell!=null){pnl=(t.sell-t.buy)*t.qty;re+=pnl}else if(now!=null){pnl=(now-t.buy)*t.qty;op+=pnl;cost+=t.buy*t.qty;val+=now*t.qty}
+return`<tr><td>${nm} ×${t.qty}</td><td>${f(t.buy)}→${f(t.sell??now)}</td><td class=${cl(pnl)}>${f(pnl)}</td><td>${f(((t.sts||Date.now()/1e3)-t.ts)/86400,1)}d</td><td>${t.sell==null?`<button onclick="sell(${t.id})">Sell</button>`:''}<button onclick="del(${t.id})">✕</button></td></tr>`}).join('');
+pf.innerHTML=`<h1 style="margin-top:14px">Portfolio</h1><p>Open: cost ${f(cost)} → value ${f(val)} · <b class=${cl(op)}>${f(op)}</b><br>Realized: <b class=${cl(re)}>${f(re)}</b></p><table>${rows}</table>`}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({w:W,t:T})],{type:'application/json'}));a.download='poe2-flip-mydata.json';a.click()}
+function imp(){const s=prompt('Paste the contents of your exported file:');if(!s)return;try{const d=JSON.parse(s);W=d.w||{};T=d.t||[];SV('w',W);SV('t',T);D=calc(J);draw();alerts();port()}catch{alert('Invalid data')}}
+load();setInterval(load,300000)
+</script></html>
