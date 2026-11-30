@@ -11,7 +11,7 @@ canvas{width:100%;height:150px;background:#120f0c;border-radius:4px}label{displa
 #sim{margin-top:10px;padding:8px;border:1px solid #3a3226;border-radius:4px}#meta{color:var(--m);font-weight:400}.ic{width:22px;height:22px;vertical-align:middle;object-fit:contain}
 @media(max-width:800px){body{flex-direction:column;height:auto}#r{width:auto}}</style>
 <div id=l><h1>INVESTMENT / FLIPPING <span id=meta></span></h1><div id=al></div>
-<select id=lg onchange=pickLeague()></select> <input id=q placeholder="search" oninput=draw()> <select id=ty onchange=draw()><option value="">All</option></select>
+<select id=lg onchange=pickLeague()></select> <select id=bs onchange=pickBase() title="Prices in"></select> <input id=q placeholder="search" oninput=draw()> <select id=ty onchange=draw()><option value="">All</option></select>
 <select id=vd onchange=draw()><option value="">Any verdict</option><option>Strong candidate</option><option>Worth watching</option></select>
 <button onclick=load()>Reload</button><table><thead><tr id=hd></tr></thead><tbody id=tb></tbody></table></div>
 <div id=r><h1 id=dn>Select an item</h1><canvas id=cv width=370 height=150></canvas><div id=dd></div>
@@ -29,12 +29,16 @@ const f=(x,n=2)=>x==null?'—':(+x).toFixed(n),cl=x=>x==null?'':x>0?'up':'dn',pc
 hd.innerHTML=C.map(c=>`<th onclick="S={k:'${c[0]}',d:S.k=='${c[0]}'?-S.d:-1};draw()">${c[1]}</th>`).join('');
 const nice=n=>/^[a-z0-9_-]+$/.test(n)?n.replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()):n;
 const icon=i=>!i?'':/^https?:/.test(i)?i:'https://web.poecdn.com'+(i[0]=='/'?'':'/')+i;
-const IM=d=>d.img?`<img class=ic src="${d.img}" loading=lazy onerror="this.style.display='none'"> `:'';
-function calc(J){const now=J.updated,out=[];
-for(const[k,it]of Object.entries(J.items)){const h=it.h;if(!h.length)continue;const L=h[h.length-1],price=L[1],vol=L[2];
+const IM=d=>d.img?`<img class=ic src="${d.img}" loading=lazy onerror="this.style.visibility='hidden'"> `:'<span class=ic style="display:inline-block"></span> ';
+const fp=x=>x==null?'—':Math.abs(x)>=100?(+x).toFixed(0):String(+(+x).toPrecision(3));
+let BASE=LS('bs','divine');const BL={divine:'Divine',chaos:'Chaos',exalted:'Exalted'};
+const Rl=id=>{const it=J&&J.items['Currency|'+id];return it&&it.h.length?it.h[it.h.length-1][1]:1};
+function calc(J){const now=J.updated,out=[],bh=(J.items['Currency|'+BASE]||{}).h;
+const rate=ts=>{if(!bh||!bh.length)return 1;let r=bh[0][1];for(const x of bh){if(x[0]<=ts)r=x[1];else break}return r||1};
+for(const[k,it]of Object.entries(J.items)){if(!it.h.length)continue;const h=it.h.map(r=>{const q=rate(r[0]);return[r[0],r[1]/q,r[2]/q]});const L=h[h.length-1],price=L[1],vol=L[2];
 const ch=s=>{let o=null;for(const r of h){if(r[0]<=now-s)o=r;else break}return o?pct(o[1],price):null};
-const sp=it.s&&it.s.length>2?it.s:h.map(r=>r[1]);let c7=ch(604800);if(c7==null&&sp.length>1)c7=pct(sp[0],sp[sp.length-1]);
-const st=[];for(let i=1;i<sp.length;i++)if(sp[i-1])st.push(sp[i]/sp[i-1]-1);const mu=st.reduce((a,b)=>a+b,0)/(st.length||1);
+const sp=it.s&&it.s.length>2?it.s.map(x=>100+x):h.map(r=>r[1]);let c7=ch(604800);if(c7==null)c7=it.sc!=null?it.sc:(it.s&&it.s.length?it.s[it.s.length-1]:null);
+const st=[];for(let i=1;i<sp.length;i++)if(sp[i-1]>0)st.push(sp[i]/sp[i-1]-1);const mu=st.reduce((a,b)=>a+b,0)/(st.length||1);
 const vola=st.length>2?Math.sqrt(st.reduce((a,b)=>a+(b-mu)**2,0)/st.length):0,pv=h.length>1?h[h.length-2]:null;
 out.push({k,name:nice(it.n),img:icon(it.i),type:it.t,price,vol,c24:ch(86400),c7,c30:ch(2592000),vola,n:h.length,h,d1:pv?pct(pv[1],price):null,vch:pv&&pv[2]?pct(pv[2],vol):null})}
 const rank=a=>{const s=[...a].sort((x,y)=>x-y),n=Math.max(1,s.length-1);return a.map(v=>100*s.indexOf(v)/n)};
@@ -44,31 +48,33 @@ o.liq=l;o.risk=r;o.score=Math.round(.45*l+.3*(100-r)+.25*mom);
 o.verdict=o.score>=75&&r<40?'Strong candidate':r>=75?'Too risky':l<20?'Illiquid':o.score>=60?'Worth watching':'Skip';
 const fl=[];if(l<20)fl.push('thin');if(r>=75)fl.push('volatile');if((o.d1!=null&&Math.abs(o.d1)>=15)||(o.c24!=null&&Math.abs(o.c24)>=30))fl.push('spike');if(o.n<6)fl.push('short history');o.flags=fl.join(', ');
 const th=W[o.k];o.watch=th;o.alert=null;if(th!=null){if(o.d1!=null&&Math.abs(o.d1)>=th)o.alert=`price ${o.d1>0?'+':''}${f(o.d1,1)}% vs previous change`;else if(o.vch!=null&&o.vch>=100)o.alert=`volume +${f(o.vch,0)}% (price still flat)`}});return out}
+function pickBase(){BASE=bs.value;SV('bs',BASE);D=calc(J);draw();alerts();port();if(cur)pick(cur.k)}
 let LG=null;const get=async u=>{const r=await fetch(DIR+u+'?t='+Date.now());if(!r.ok)throw Error(r.status+' '+DIR+u);return r.json()};
 function pickLeague(){SV('lg',lg.value);ty.length=1;ty.value='';cur=null;load()}
 async function load(){try{if(!LG){LG=(await get('leagues.json')).leagues;lg.innerHTML=LG.map(l=>`<option value="${l.file}">${l.name}${l.active?'':' (archive)'}</option>`).join('');const s=LS('lg',null);if(s&&LG.some(l=>l.file==s))lg.value=s}J=await get(lg.value)}catch(e){meta.textContent=' · cannot load data: '+e.message;return}
+bs.innerHTML=Object.keys(BL).filter(b=>J.items['Currency|'+b]).map(b=>`<option value="${b}">${BL[b]}</option>`).join('');if(!bs.querySelector(`[value=${BASE}]`))BASE=bs.value;bs.value=BASE;
 D=calc(J);const age=(Date.now()/1e3-J.updated)/3600;
-meta.textContent=` ${J.league} · prices in ${J.primary} · ${D.length} items · data ${new Date(J.updated*1e3).toLocaleString()}${age>3?' ⚠ collector may be stopped':''}`;
+meta.textContent=` ${J.league} · prices in ${bs.selectedOptions[0]?.text||J.primary} · ${D.length} items · data ${new Date(J.updated*1e3).toLocaleString()}${age>3?' ⚠ collector may be stopped':''}`;
 const ts=[...new Set(D.map(d=>d.type))];if(ty.options.length==1)ts.forEach(t=>ty.add(new Option(t,t)));draw();alerts();port()}
 function draw(){let r=D.filter(d=>(!ty.value||d.type==ty.value)&&(!vd.value||d.verdict==vd.value)&&d.name.toLowerCase().includes(q.value.toLowerCase()));
 const k=S.k,s=typeof D[0]?.[k]=='string'?-1:1;r.sort((a,b)=>((a[k]??-1e18)>(b[k]??-1e18)?1:-1)*S.d*s*-1);
-tb.innerHTML=r.slice(0,300).map(d=>`<tr onclick='pick(${JSON.stringify(d.k)})'><td><span class="w ${d.watch!=null?'on':''}" onclick='event.stopPropagation();wt(${JSON.stringify(d.k)})'>★</span> ${IM(d)}${d.name}</td><td>${f(d.price)}</td><td class=${cl(d.c24)}>${f(d.c24,1)}%</td><td class=${cl(d.c7)}>${f(d.c7,1)}%</td><td class=${cl(d.c30)}>${f(d.c30,1)}%</td><td>${f(d.vol,0)}</td><td>${d.liq}</td><td class=v>${d.verdict}</td><td>${d.score}</td><td>${d.risk}</td><td class=fl>${d.flags}</td></tr>`).join('')}
+tb.innerHTML=r.slice(0,300).map(d=>`<tr onclick='pick(${JSON.stringify(d.k)})'><td><span class="w ${d.watch!=null?'on':''}" onclick='event.stopPropagation();wt(${JSON.stringify(d.k)})'>★</span> ${IM(d)}${d.name}</td><td>${fp(d.price)}</td><td class=${cl(d.c24)}>${f(d.c24,1)}%</td><td class=${cl(d.c7)}>${f(d.c7,1)}%</td><td class=${cl(d.c30)}>${f(d.c30,1)}%</td><td>${f(d.vol,0)}</td><td>${d.liq}</td><td class=v>${d.verdict}</td><td>${d.score}</td><td>${d.risk}</td><td class=fl>${d.flags}</td></tr>`).join('')}
 function pick(k){cur=D.find(d=>d.k==k);dn.innerHTML=IM(cur);dn.append(cur.name);sb.value=cur.price.toFixed(3);chart(cur.h);
 dd.innerHTML=`<p>Score <b class=v>${cur.score}</b> · Liquidity ${cur.liq} · Risk ${cur.risk} · ${cur.n} points<br>Verdict: <b class=v>${cur.verdict}</b><br><span class=fl>${cur.flags?'⚠ '+cur.flags:''}</span></p><p style="color:var(--m)">Price is a poe.ninja mid-price, not a live spread. Check the in-game Currency Exchange before committing.</p>`;sim()}
 function chart(h){const c=cv.getContext('2d');c.clearRect(0,0,370,150);if(h.length<2){c.fillStyle='#8a8070';c.fillText('Not enough history yet',130,75);return}
 const p=h.map(x=>x[1]),mn=Math.min(...p),mx=Math.max(...p),t0=h[0][0],t1=h[h.length-1][0]||1;c.strokeStyle='#c8a96a';c.beginPath();
 h.forEach((x,i)=>{const X=5+(x[0]-t0)/((t1-t0)||1)*360,Y=140-(x[1]-mn)/((mx-mn)||1)*125;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.stroke()}
-function sim(){if(!cur)return;const q=+sq.value,b=+sb.value,u=+sp.value/100,fee=+sf.value/100,s=b*(1+u)*(1-fee);so.innerHTML=`Invest ${f(q*b)} → sell ${f(q*s)}<br>Profit <b class=${cl(q*(s-b))}>${f(q*(s-b))}</b> (${f((s/b-1)*100,1)}%)`}
+function sim(){if(!cur)return;const q=+sq.value,b=+sb.value,u=+sp.value/100,fee=+sf.value/100,s=b*(1+u)*(1-fee);so.innerHTML=`Invest ${fp(q*b)} → sell ${fp(q*s)}<br>Profit <b class=${cl(q*(s-b))}>${fp(q*(s-b))}</b> (${f((s/b-1)*100,1)}%)`}
 function wt(k){if(W[k]!=null)delete W[k];else{const t=prompt('Alert when price moves by this % vs previous change:',5);if(t===null)return;W[k]=+t||5;if(window.Notification&&Notification.permission=='default')Notification.requestPermission()}SV('w',W);D=calc(J);draw();alerts()}
 function alerts(){const a=D.filter(d=>d.alert);al.innerHTML=a.map(d=>`<div class=al>🔔 <b>${d.name}</b>: ${d.alert}</div>`).join('');
 a.forEach(d=>{const k=d.k+d.alert+J.updated;if(!seen.has(k)){seen.add(k);if(window.Notification&&Notification.permission=='granted')new Notification('PoE2 Flip',{body:d.name+': '+d.alert})}})}
-function addTrade(){if(!cur)return;T.push({id:Date.now(),L:lg.value,k:cur.k,qty:+sq.value,buy:+sb.value,ts:Date.now()/1e3});SV('t',T);port()}
-function sell(id){const t=T.find(x=>x.id==id),o=D.find(d=>d.k==t.k),s=prompt('Sell price per unit:',o?o.price:t.buy);if(s===null)return;t.sell=+s;t.sts=Date.now()/1e3;SV('t',T);port()}
+function addTrade(){if(!cur)return;T.push({id:Date.now(),L:lg.value,k:cur.k,qty:+sq.value,buy:+sb.value*Rl(BASE),ts:Date.now()/1e3});SV('t',T);port()}
+function sell(id){const t=T.find(x=>x.id==id),o=D.find(d=>d.k==t.k),s=prompt('Sell price per unit:',o?o.price:t.buy/Rl(BASE));if(s===null)return;t.sell=+s*Rl(BASE);t.sts=Date.now()/1e3;SV('t',T);port()}
 function del(id){T=T.filter(x=>x.id!=id);SV('t',T);port()}
-function port(){let cost=0,val=0,op=0,re=0;const rows=T.filter(t=>!t.L||t.L==lg.value).reverse().map(t=>{const o=D.find(d=>d.k==t.k),now=o?o.price:null,nm=o?o.name:t.k;let pnl=null;
-if(t.sell!=null){pnl=(t.sell-t.buy)*t.qty;re+=pnl}else if(now!=null){pnl=(now-t.buy)*t.qty;op+=pnl;cost+=t.buy*t.qty;val+=now*t.qty}
-return`<tr><td>${nm} ×${t.qty}</td><td>${f(t.buy)}→${f(t.sell??now)}</td><td class=${cl(pnl)}>${f(pnl)}</td><td>${f(((t.sts||Date.now()/1e3)-t.ts)/86400,1)}d</td><td>${t.sell==null?`<button onclick="sell(${t.id})">Sell</button>`:''}<button onclick="del(${t.id})">✕</button></td></tr>`}).join('');
-pf.innerHTML=`<h1 style="margin-top:14px">Portfolio</h1><p>Open: cost ${f(cost)} → value ${f(val)} · <b class=${cl(op)}>${f(op)}</b><br>Realized: <b class=${cl(re)}>${f(re)}</b></p><table>${rows}</table>`}
+function port(){const R=Rl(BASE);let cost=0,val=0,op=0,re=0;const rows=T.filter(t=>!t.L||t.L==lg.value).reverse().map(t=>{const o=D.find(d=>d.k==t.k),now=o?o.price:null,nm=o?o.name:t.k,b=t.buy/R,sl=t.sell!=null?t.sell/R:null;let pnl=null;
+if(sl!=null){pnl=(sl-b)*t.qty;re+=pnl}else if(now!=null){pnl=(now-b)*t.qty;op+=pnl;cost+=b*t.qty;val+=now*t.qty}
+return`<tr><td>${nm} ×${t.qty}</td><td>${fp(b)}→${fp(sl??now)}</td><td class=${cl(pnl)}>${fp(pnl)}</td><td>${f(((t.sts||Date.now()/1e3)-t.ts)/86400,1)}d</td><td>${t.sell==null?`<button onclick="sell(${t.id})">Sell</button>`:''}<button onclick="del(${t.id})">✕</button></td></tr>`}).join('');
+pf.innerHTML=`<h1 style="margin-top:14px">Portfolio (${bs.selectedOptions[0]?.text||''})</h1><p>Open: cost ${fp(cost)} → value ${fp(val)} · <b class=${cl(op)}>${fp(op)}</b><br>Realized: <b class=${cl(re)}>${fp(re)}</b></p><table>${rows}</table>`}
 function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({w:W,t:T})],{type:'application/json'}));a.download='poe2-flip-mydata.json';a.click()}
 function imp(){const s=prompt('Paste the contents of your exported file:');if(!s)return;try{const d=JSON.parse(s);W=d.w||{};T=d.t||[];SV('w',W);SV('t',T);D=calc(J);draw();alerts();port()}catch{alert('Invalid data')}}
 load();setInterval(load,300000)

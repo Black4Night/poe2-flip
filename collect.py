@@ -5,7 +5,7 @@ BASE = "https://poe.ninja/poe2/api/economy"
 UA = "poe2-flip-collector/0.1 (https://github.com/Black4Night/poe2-flip)"
 TYPES = ["Currency", "Fragments", "Essences", "Runes", "Ritual", "Abyss", "UncutGems",
          "SoulCores", "Expedition", "Delirium", "Breach", "Verisium", "LineageSupportGems", "Idols"]
-MAX_LEAGUES = 4                      # how many leagues from poe.ninja to track
+MAX_LEAGUES = 2                      # regular leagues to track (current challenge league + Standard)
 IDX = "data/leagues.json"
 OLD = "data/history.json"            # file from the single-league version (migrated automatically)
 
@@ -42,6 +42,9 @@ def meta(d):  # id -> {"n": in-game name, "i": image path/url}; accepts core.ite
                 out.setdefault(str(x["id"]), {}).update({k: y for k, y in v.items() if y})
     return out
 
+def regular(l):  # skip Hardcore / SSF / Ruthless variants
+    return not re.search(r"hardcore|^hc|\bhc\b|ssf|ruthless", f"{l.get('id')} {l.get('name')}", re.I)
+
 def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 def update(store, league, now, fetch):
@@ -62,6 +65,8 @@ def update(store, league, now, fetch):
             if m.get("n"): it["n"] = m["n"]
             if m.get("i"): it["i"] = m["i"]
             it["s"] = [sig(x) for x in spark_list(l.get("sparkline"))]
+            sc = l["sparkline"].get("totalChange") if isinstance(l.get("sparkline"), dict) else None
+            if num(sc) is not None: it["sc"] = num(sc)
             vol = round(num(l.get("volumePrimaryValue")) or 0, 2); h = it["h"]
             if not h or h[-1][1] != sig(pv) or h[-1][2] != vol: h.append([now, sig(pv), vol])
             it["h"] = prune(h, now)
@@ -70,9 +75,12 @@ def update(store, league, now, fetch):
 
 def main():
     now = int(time.time()); os.makedirs("data", exist_ok=True)
-    cur = get("/leagues")[:MAX_LEAGUES]
+    cur = [l for l in get("/leagues") if regular(l)][:MAX_LEAGUES]
     idx = json.load(open(IDX, encoding="utf-8")) if os.path.exists(IDX) else {"leagues": []}
     known = {l["id"]: l for l in idx["leagues"]}
+    for lid in [i for i, l in known.items() if not regular(l)]:   # drop hardcore leagues saved earlier
+        pth = "data/" + known.pop(lid)["file"]
+        if os.path.exists(pth): os.remove(pth)
     for l in known.values(): l["active"] = False      # old leagues stay as archive
     total = 0
     for lg in cur:
