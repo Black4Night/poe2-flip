@@ -27,7 +27,7 @@ button{background:none;border:1px solid var(--line);color:var(--mut);border-radi
 <li><b>Диапазон</b> (мин–макс) серый и справочный: в него попадают случайные сделки по странным ценам, прибыли он не показывает.</li>
 <li><b>Прибыль флипа</b> — это разница между лучшей заявкой на покупку и на продажу в окне Alt в игре у Ange. Сайт её видеть не может. Он подсказывает, <i>какие предметы открыть</i>: ходовые и с понятной ценой. Дальше смотришь разницу в игре и ставишь свои заявки внутри неё. Не забудь про плату золотом за сделки.</li>
 </ol>
-<div style="margin-top:6px;color:var(--mut)">Названия с ✎ угаданы по коду: нажми ✎ и впиши игровое название, оно сохранится в браузере.</div></div>
+<div style="margin-top:6px;color:var(--mut)">Названия курсивом угаданы по коду и могут не совпадать с игровыми (например, код «Currency Remove Mod» это Orb of Annulment). Нажми 🔍: откроется поиск по коду, там будет настоящее название. Потом нажми ✎ и впиши его, оно сохранится в браузере.</div></div>
 <div class="bar">
  <label>Лига <select id="lg"></select></label>
  <label>Считать в <select id="bs"><option value="0">Divine</option><option value="1">Chaos</option><option value="2">Exalted</option></select></label>
@@ -42,13 +42,17 @@ button{background:none;border:1px solid var(--line);color:var(--mut);border-radi
 const BASES=["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/Currency/CurrencyAddModToRare"],BN=["Divine","Chaos","Exalted"];
 const MINV=[2,30,300],$=i=>document.getElementById(i);
 const COLS=[["nm","Предмет"],["avg","Средняя цена сделок"],["tr","Сдвиг цены"],["vb","Оборот за час"],["n","Торговался (из 6 ч)"],["lo","Диапазон за час (мин–макс)"],["st","Лежит на бирже, шт."]];
+const KNOWN={"CurrencyRemoveMod":"Orb of Annulment"};   /* verified in-game names by code; add more here */
+const KN=id=>KNOWN[id.split("/").pop()];
+let BYN={};
 let leagues=[],names={},data=null,S={k:"vb",d:-1},miss=new Set(),REN={};
 try{REN=JSON.parse(localStorage.getItem("flipren")||"{}")}catch(e){}
 const j=async u=>{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
 const sig=x=>x==null?"—":x>=100?Math.round(x).toLocaleString("ru"):+x.toPrecision(3);
 const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
-const nm=id=>(REN[id]&&REN[id].n)||(names[id]&&names[id].n)||id.split("/").pop();
+const nm=id=>(REN[id]&&REN[id].n)||KN(id)||(names[id]&&names[id].n)||id.split("/").pop();
 const norm=x=>(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+const imgOf=id=>(REN[id]&&REN[id].i)||(names[id]&&names[id].i)||(KN(id)&&BYN[norm(KN(id))])||null;
 function rateAB(hs,hr,A,B){
   if(A===B)return 1;const ia=BASES.indexOf(A),ib=BASES.indexOf(B);
   const mid=(h,k)=>{const v=data.hours[h]&&data.hours[h][k];return v?(v[0]+v[1])/2:null};
@@ -105,18 +109,20 @@ function render(){
   const {out,top}=compute(data,bi,mv,q),ageH=(Date.now()/1000-(top+3600))/3600;
   $("age").textContent="Последний закрытый час: "+new Date(top*1000).toLocaleString("ru",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+(ageH>4?" · данные устарели на "+ageH.toFixed(1)+" ч, проверь сборщик":"")+" · строк: "+out.length;
   $("age").className="sub"+(ageH>4?" warn":"");heads();
+  BYN={};for(const x of Object.values(names))if(x.i&&x.n)BYN[norm(x.n)]=x.i;
   const k=S.k,so=$("so").value;
   if(so==="up"||so==="dn"){out.sort((x,y)=>(so==="up"?-1:1)*((x.tr??(so==="up"?-9:9))-(y.tr??(so==="up"?-9:9))))}
   else out.sort((x,y)=>k==="nm"?S.d*x.nm.localeCompare(y.nm):S.d*(((x[k]??-1e18))-((y[k]??-1e18))));
   const tb=$("tb");tb.innerHTML="";
   out.slice(0,200).forEach(r=>{
     const tr=document.createElement("tr"),td=t=>{const e=document.createElement("td");e.textContent=t;tr.appendChild(e);return e};
-    const f=td("");f.title=r.it;const img=(REN[r.it]&&REN[r.it].i)||(names[r.it]&&names[r.it].i);
+    const f=td("");f.title=r.it;const img=imgOf(r.it);
     if(img){const im=new Image();im.className="ic";im.loading="lazy";im.src="https://web.poecdn.com"+img;im.onerror=()=>im.style.visibility="hidden";f.appendChild(im)}else{const s=document.createElement("span");s.className="ic";f.appendChild(s)}
-    const guess=miss.has(r.it)&&!REN[r.it],tn=document.createElement("span");tn.textContent=r.nm;if(guess)tn.className="guess";f.appendChild(tn);
+    const guess=miss.has(r.it)&&!REN[r.it]&&!KN(r.it),tn=document.createElement("span");tn.textContent=r.nm;if(guess)tn.className="guess";f.appendChild(tn);
     if(r.via){const v=document.createElement("span");v.className="via";v.textContent="через "+r.via;f.appendChild(v)}
     const b=document.createElement("button");b.textContent="copy";b.onclick=()=>navigator.clipboard.writeText(r.nm);f.appendChild(b);
-    if(guess){const e=document.createElement("button");e.textContent="✎";e.title="Указать игровое название";e.onclick=()=>rename(r.it);f.appendChild(e)}
+    if(guess){const a=document.createElement("a");a.textContent="🔍";a.title="Найти этот предмет по коду";a.target="_blank";a.rel="noopener";a.style.cssText="margin-left:6px;text-decoration:none";a.href="https://www.google.com/search?q="+encodeURIComponent('poe2db "'+r.it.split("/").pop()+'"');f.appendChild(a);
+      const e=document.createElement("button");e.textContent="✎";e.title="Указать игровое название";e.onclick=()=>rename(r.it);f.appendChild(e)}
     td(sig(r.avg));const t=td(r.tr==null?"—":(r.tr>0?"+":"")+(r.tr*100).toFixed(0)+"%");t.className=r.tr==null?"":r.tr>0.03?"hi":r.tr<-0.03?"lo":"";
     td(sig(r.vb));td(r.n+"/6");const g=td(sig(r.lo)+" – "+sig(r.hi));g.style.color="var(--mut)";td(sig(r.st));
     tb.appendChild(tr)});
