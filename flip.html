@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PoE2 Flip · биржа валют</title>
+<style>
+:root{--bg:#fff;--fg:#1c1c1e;--mut:#6b6b70;--line:#e3e3e8;--card:#f6f6f9;--acc:#b4441c;--ok:#1d7a46}
+@media(prefers-color-scheme:dark){:root{--bg:#17171a;--fg:#ececf0;--mut:#9a9aa3;--line:#2c2c33;--card:#202026;--acc:#e8905f;--ok:#58c487}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif;padding:16px;max-width:1100px;margin:auto}
+h1{font-size:18px;margin:0 0 4px}.sub{color:var(--mut);margin-bottom:12px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+select,input{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+input[type=number]{width:90px}.warn{color:var(--acc)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500;cursor:pointer}
+.ic{width:24px;height:24px;vertical-align:middle;margin-right:6px;display:inline-block}
+button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:6px;cursor:pointer;margin-left:6px;font-size:12px}
+.hi{color:var(--ok);font-weight:600}footer{margin-top:18px;color:var(--mut);font-size:12px}
+</style></head><body>
+<h1>Флип на бирже валют</h1>
+<div class="sub">Реальные сделки за час (официальный API GGG). Это закрытый час, не живой стакан: куда смотреть в игре, а не готовая сделка.</div>
+<div class="bar">
+ <label>Лига <select id="lg"></select></label>
+ <label>Цена в <select id="bs"><option value="0">Divine</option><option value="1">Chaos</option><option value="2">Exalted</option></select></label>
+ <label>Мин. оборот <input id="mv" type="number" min="0" step="any"></label>
+ <label>Сортировка <select id="so"><option value="sc">Оценка</option><option value="sp">Разброс (час)</option><option value="md">Разброс (медиана 6ч)</option><option value="vb">Оборот</option></select></label>
+ <label><input id="q" placeholder="поиск"></label>
+ <span id="age" class="sub"></span>
+</div>
+<div class="wrap"><table><thead><tr><th>Предмет</th><th>Покупка (мин.)</th><th>Продажа (макс.)</th><th>Разброс</th><th>Медиана 6ч</th><th>Оборот</th><th>На бирже</th><th>Часов</th></tr></thead><tbody id="tb"></tbody></table></div>
+<footer>Разброс = высший курс сделки за час / низший − 1. Большой разброс при малом обороте часто значит единичную сделку или округление: такие строки отсеиваются порогом оборота. «Часов» — в скольких из последних 6 часов предмет торговался.<br>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
+<script>
+const BASES=["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/Currency/CurrencyAddModToRare"];
+const MINV=[2,30,300],$=i=>document.getElementById(i);
+let leagues=[],names={},data=null;
+const j=async u=>{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
+const sig=x=>x==null?"":x>=100?Math.round(x).toLocaleString("ru"):+x.toPrecision(3);
+const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
+const nm=id=>(names[id]&&names[id].n)||id.split("/").pop();
+async function init(){
+  try{leagues=await j("data/ggg-leagues.json");names=await j("data/names.json")}catch(e){$("age").textContent="Данных пока нет: "+e.message;$("age").className="warn";return}
+  $("lg").innerHTML="";leagues.forEach(l=>{const o=document.createElement("option");o.value=l.slug;o.textContent=l.league;$("lg").appendChild(o)});
+  const s=JSON.parse(localStorage.getItem("flipset")||"{}");
+  if(s.lg&&leagues.some(l=>l.slug==s.lg))$("lg").value=s.lg;if(s.bs)$("bs").value=s.bs;$("mv").value=s.mv||MINV[+$("bs").value];
+  await load();
+}
+async function load(){
+  try{data=await j("data/ggg-"+$("lg").value+".json")}catch(e){$("age").textContent=e.message;$("age").className="warn";return}
+  render();
+}
+function render(){
+  if(!data)return;const bi=+$("bs").value,base=BASES[bi],mv=+$("mv").value||0,q=$("q").value.toLowerCase();
+  localStorage.setItem("flipset",JSON.stringify({lg:$("lg").value,bs:$("bs").value,mv:$("mv").value}));
+  const hs=Object.keys(data.hours).map(Number).sort((a,b)=>a-b),top=hs[hs.length-1],ageH=(Date.now()/1000-(top+3600))/3600;
+  $("age").textContent="Последний закрытый час: "+new Date(top*1000).toLocaleString("ru",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+(ageH>4?" · данные устарели на "+ageH.toFixed(1)+" ч, проверь сборщик":"");
+  $("age").className="sub"+(ageH>4?" warn":"");
+  const rows={};
+  for(const h of hs.slice(-6))for(const [k,v] of Object.entries(data.hours[h])){
+    const [it,b]=k.split("|");if(b!==base)continue;(rows[it]=rows[it]||[]).push({h,lo:v[0],hi:v[1],vb:v[3],st:v[4]})}
+  const out=[];
+  for(const [it,a] of Object.entries(rows)){
+    const l=a[a.length-1];if(l.h<top-2*3600||l.vb<mv||!l.lo)continue;
+    if(q&&!nm(it).toLowerCase().includes(q))continue;
+    const sp=l.hi/l.lo-1,md=med(a.map(x=>x.hi/x.lo-1));
+    out.push({it,lo:l.lo,hi:l.hi,sp,md,vb:l.vb,st:l.st,n:a.length,sc:Math.min(md,1)*Math.log10(1+l.vb)*(a.length/6)});
+  }
+  const so=$("so").value;out.sort((x,y)=>y[so]-x[so]);
+  const tb=$("tb");tb.innerHTML="";
+  out.slice(0,150).forEach(r=>{
+    const tr=document.createElement("tr"),c=[];
+    const td=t=>{const e=document.createElement("td");e.textContent=t;tr.appendChild(e);return e};
+    const f=td("");if(names[r.it]&&names[r.it].i){const im=new Image();im.className="ic";im.loading="lazy";im.src="https://web.poecdn.com"+names[r.it].i;im.onerror=()=>im.style.visibility="hidden";f.appendChild(im)}else{const s=document.createElement("span");s.className="ic";f.appendChild(s)}
+    f.appendChild(document.createTextNode(nm(r.it)));
+    const b=document.createElement("button");b.textContent="copy";b.onclick=()=>navigator.clipboard.writeText(nm(r.it));f.appendChild(b);
+    td(sig(r.lo));td(sig(r.hi));td((r.sp*100).toFixed(0)+"%").className=r.sp>.1?"hi":"";td((r.md*100).toFixed(0)+"%");td(sig(r.vb));td(sig(r.st));td(r.n+"/6");
+    tb.appendChild(tr)});
+  if(!out.length){const tr=document.createElement("tr"),e=document.createElement("td");e.colSpan=8;e.textContent="Нет строк: снизь минимальный оборот или подожди накопления данных.";tr.appendChild(e);tb.appendChild(tr)}
+}
+$("lg").onchange=load;$("bs").onchange=()=>{$("mv").value=MINV[+$("bs").value];render()};
+["mv","so","q"].forEach(i=>$(i).oninput=render);
+init();setInterval(async()=>{try{leagues=await j("data/ggg-leagues.json");await load()}catch(e){}},300000);
+</script></body></html>
