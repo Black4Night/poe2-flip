@@ -13,7 +13,7 @@ select,input{background:var(--card);color:var(--fg);border:1px solid var(--line)
 input[type=number]{width:90px}.warn{color:var(--acc)}
 .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500;cursor:pointer}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500;cursor:pointer;user-select:none}th.on{color:var(--acc)}.via{color:var(--mut);font-size:11px;margin-left:6px}
 .ic{width:24px;height:24px;vertical-align:middle;margin-right:6px;display:inline-block}
 button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:6px;cursor:pointer;margin-left:6px;font-size:12px}
 .hi{color:var(--ok);font-weight:600}footer{margin-top:18px;color:var(--mut);font-size:12px}
@@ -29,20 +29,56 @@ button{background:none;border:1px solid var(--line);color:var(--mut);border-radi
  <label><input id="q" placeholder="поиск"></label>
  <span id="age" class="sub"></span><span id="miss" class="sub"></span>
 </div>
-<div class="wrap"><table><thead><tr><th>Предмет</th><th>Дешевле всего за час</th><th>Дороже всего за час</th><th>Разница</th><th>Обычная разница (6ч)</th><th>Оборот за час</th><th>Лежит на бирже, шт.</th><th>Торговался (из 6 ч)</th></tr></thead><tbody id="tb"></tbody></table></div>
-<footer>Разница = высший курс сделки за час / низший − 1. Большой разброс при малом обороте часто значит единичную сделку или округление: такие строки отсеиваются порогом оборота. «Торговался» — в скольких из последних 6 часов предмет торговался.<br>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
+<div class="wrap"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
+<footer>Разница = высший курс сделки за час / низший − 1. Большой разброс при малом обороте часто значит единичную сделку или округление: такие строки отсеиваются порогом оборота. «Торговался» — в скольких из последних 6 часов предмет торговался. «через Divine» — у предмета нет прямой пары с выбранной валютой, цена пересчитана по курсу биржи. Клик по заголовку колонки сортирует таблицу.<br>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
 <script>
-const BASES=["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/Currency/CurrencyAddModToRare"];
+const BASES=["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/Currency/CurrencyAddModToRare"],BN=["Divine","Chaos","Exalted"];
 const MINV=[2,30,300],$=i=>document.getElementById(i);
-let leagues=[],names={},data=null;
+const COLS=[["nm","Предмет"],["lo","Дешевле всего за час"],["hi","Дороже всего за час"],["sp","Разница"],["md","Обычная разница (6ч)"],["vb","Оборот за час"],["st","Лежит на бирже, шт."],["n","Торговался (из 6 ч)"],["sc","Оценка"]];
+let leagues=[],names={},data=null,S={k:"sc",d:-1};
 const j=async u=>{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
 const sig=x=>x==null?"":x>=100?Math.round(x).toLocaleString("ru"):+x.toPrecision(3);
 const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const nm=id=>(names[id]&&names[id].n)||id.split("/").pop();
+/* price of 1 unit of base A expressed in base B, using the hour's Chaos/Divine/Exalted pairs */
+function rateAB(hs,hr,A,B){
+  if(A===B)return 1;const ia=BASES.indexOf(A),ib=BASES.indexOf(B);
+  const mid=(h,k)=>{const v=data.hours[h]&&data.hours[h][k];return v?(v[0]+v[1])/2:null};
+  const get=(k)=>{let v=mid(hr,k);if(v==null)for(let i=hs.length-1;i>=0&&v==null;i--)v=mid(hs[i],k);return v};
+  if(ia>ib){const v=get(A+"|"+B);return v}            /* A less valuable than B: direct pair */
+  const v=get(B+"|"+A);return v?1/v:null;               /* A more valuable: invert */
+}
+function compute(data_,bi,mv,q){
+  data=data_;const base=BASES[bi],hs=Object.keys(data.hours).map(Number).sort((a,b)=>a-b),top=hs[hs.length-1],rows={};
+  for(const h of hs.slice(-6)){
+    const seen={};
+    const order=[base,...BASES.filter(b=>b!==base)];
+    for(const [k,v] of Object.entries(data.hours[h])){
+      const [it,b]=k.split("|");if(it===base)continue;
+      const prev=seen[it];if(prev&&prev.b===base)continue;
+      if(b!==base&&prev&&order.indexOf(prev.b)<order.indexOf(b))continue;
+      let f=1;if(b!==base){f=rateAB(hs,h,b,base);if(!f)continue}
+      seen[it]={b,lo:v[0]*f,hi:v[1]*f,vb:v[3]*f,st:v[4],via:b!==base?BN[BASES.indexOf(b)]:""};
+    }
+    for(const [it,r] of Object.entries(seen))(rows[it]=rows[it]||[]).push({h,...r});
+  }
+  const out=[];
+  for(const [it,a] of Object.entries(rows)){
+    const l=a[a.length-1];if(l.h<top-2*3600||l.vb<mv||!l.lo)continue;
+    if(q&&!nm(it).toLowerCase().includes(q))continue;
+    const sp=l.hi/l.lo-1,md=med(a.map(x=>x.hi/x.lo-1));
+    out.push({it,nm:nm(it),lo:l.lo,hi:l.hi,sp,md,vb:l.vb,st:l.st,n:a.length,via:l.via,sc:Math.min(md,1)*Math.log10(1+l.vb)*(a.length/6)});
+  }
+  return {out,top};
+}
+function heads(){
+  $("hd").innerHTML="";COLS.forEach(([k,t])=>{const th=document.createElement("th");th.textContent=t+(S.k===k?(S.d<0?" ▼":" ▲"):"");if(S.k===k)th.className="on";
+    th.onclick=()=>{S=S.k===k?{k,d:-S.d}:{k,d:k==="nm"?1:-1};if(["sc","sp","md","vb"].includes(S.k))$("so").value=S.k;render()};$("hd").appendChild(th)});
+}
 async function init(){
-  try{leagues=await j("data/ggg-leagues.json");names=await j("data/names.json");j("data/names-missing.json").then(m=>{if(m.length)$("miss").textContent=" · у "+m.length+" предметов нет игрового названия (показан код)"}).catch(()=>{})}catch(e){$("age").textContent="Данных пока нет: "+e.message;$("age").className="warn";return}
+  try{leagues=await j("data/ggg-leagues.json");names=await j("data/names.json");j("data/names-missing.json").then(m=>{if(m.length)$("miss").textContent=" · у "+m.length+" предметов название угадано по коду (мелкие, редкие)"}).catch(()=>{})}catch(e){$("age").textContent="Данных пока нет: "+e.message;$("age").className="warn";return}
   $("lg").innerHTML="";leagues.forEach(l=>{const o=document.createElement("option");o.value=l.slug;o.textContent=l.league;$("lg").appendChild(o)});
-  const s=JSON.parse(localStorage.getItem("flipset")||"{}");
+  let s={};try{s=JSON.parse(localStorage.getItem("flipset")||"{}")}catch(e){}
   if(s.lg&&leagues.some(l=>l.slug==s.lg))$("lg").value=s.lg;if(s.bs)$("bs").value=s.bs;$("mv").value=s.mv||MINV[+$("bs").value];
   await load();
 }
@@ -51,34 +87,26 @@ async function load(){
   render();
 }
 function render(){
-  if(!data)return;const bi=+$("bs").value,base=BASES[bi],mv=+$("mv").value||0,q=$("q").value.toLowerCase();
-  localStorage.setItem("flipset",JSON.stringify({lg:$("lg").value,bs:$("bs").value,mv:$("mv").value}));
-  const hs=Object.keys(data.hours).map(Number).sort((a,b)=>a-b),top=hs[hs.length-1],ageH=(Date.now()/1000-(top+3600))/3600;
-  $("age").textContent="Последний закрытый час: "+new Date(top*1000).toLocaleString("ru",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+(ageH>4?" · данные устарели на "+ageH.toFixed(1)+" ч, проверь сборщик":"");
-  $("age").className="sub"+(ageH>4?" warn":"");
-  const rows={};
-  for(const h of hs.slice(-6))for(const [k,v] of Object.entries(data.hours[h])){
-    const [it,b]=k.split("|");if(b!==base)continue;(rows[it]=rows[it]||[]).push({h,lo:v[0],hi:v[1],vb:v[3],st:v[4]})}
-  const out=[];
-  for(const [it,a] of Object.entries(rows)){
-    const l=a[a.length-1];if(l.h<top-2*3600||l.vb<mv||!l.lo)continue;
-    if(q&&!nm(it).toLowerCase().includes(q))continue;
-    const sp=l.hi/l.lo-1,md=med(a.map(x=>x.hi/x.lo-1));
-    out.push({it,lo:l.lo,hi:l.hi,sp,md,vb:l.vb,st:l.st,n:a.length,sc:Math.min(md,1)*Math.log10(1+l.vb)*(a.length/6)});
-  }
-  const so=$("so").value;out.sort((x,y)=>y[so]-x[so]);
+  if(!data)return;const bi=+$("bs").value,mv=+$("mv").value||0,q=$("q").value.toLowerCase();
+  try{localStorage.setItem("flipset",JSON.stringify({lg:$("lg").value,bs:$("bs").value,mv:$("mv").value}))}catch(e){}
+  const {out,top}=compute(data,bi,mv,q),ageH=(Date.now()/1000-(top+3600))/3600;
+  $("age").textContent="Последний закрытый час: "+new Date(top*1000).toLocaleString("ru",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+(ageH>4?" · данные устарели на "+ageH.toFixed(1)+" ч, проверь сборщик":"")+" · строк: "+out.length;
+  $("age").className="sub"+(ageH>4?" warn":"");heads();
+  const k=S.k;out.sort((x,y)=>k==="nm"?S.d*x.nm.localeCompare(y.nm):S.d*(x[k]-y[k]));
   const tb=$("tb");tb.innerHTML="";
-  out.slice(0,150).forEach(r=>{
-    const tr=document.createElement("tr"),c=[];
-    const td=t=>{const e=document.createElement("td");e.textContent=t;tr.appendChild(e);return e};
-    const f=td("");if(names[r.it]&&names[r.it].i){const im=new Image();im.className="ic";im.loading="lazy";im.src="https://web.poecdn.com"+names[r.it].i;im.onerror=()=>im.style.visibility="hidden";f.appendChild(im)}else{const s=document.createElement("span");s.className="ic";f.appendChild(s)}
-    f.appendChild(document.createTextNode(nm(r.it)));
-    const b=document.createElement("button");b.textContent="copy";b.onclick=()=>navigator.clipboard.writeText(nm(r.it));f.appendChild(b);
-    td(sig(r.lo));td(sig(r.hi));td((r.sp*100).toFixed(0)+"%").className=r.sp>.1?"hi":"";td((r.md*100).toFixed(0)+"%");td(sig(r.vb));td(sig(r.st));td(r.n+"/6");
+  out.slice(0,200).forEach(r=>{
+    const tr=document.createElement("tr"),td=t=>{const e=document.createElement("td");e.textContent=t;tr.appendChild(e);return e};
+    const f=td("");f.title=r.it;
+    if(names[r.it]&&names[r.it].i){const im=new Image();im.className="ic";im.loading="lazy";im.src="https://web.poecdn.com"+names[r.it].i;im.onerror=()=>im.style.visibility="hidden";f.appendChild(im)}else{const s=document.createElement("span");s.className="ic";f.appendChild(s)}
+    f.appendChild(document.createTextNode(r.nm));
+    if(r.via){const v=document.createElement("span");v.className="via";v.textContent="через "+r.via;f.appendChild(v)}
+    const b=document.createElement("button");b.textContent="copy";b.onclick=()=>navigator.clipboard.writeText(r.nm);f.appendChild(b);
+    td(sig(r.lo));td(sig(r.hi));td((r.sp*100).toFixed(0)+"%").className=r.sp>.1?"hi":"";td((r.md*100).toFixed(0)+"%");td(sig(r.vb));td(sig(r.st));td(r.n+"/6");td(r.sc.toFixed(2));
     tb.appendChild(tr)});
-  if(!out.length){const tr=document.createElement("tr"),e=document.createElement("td");e.colSpan=8;e.textContent="Нет строк: снизь минимальный оборот или подожди накопления данных.";tr.appendChild(e);tb.appendChild(tr)}
+  if(!out.length){const tr=document.createElement("tr"),e=document.createElement("td");e.colSpan=9;e.textContent="Нет строк: снизь минимальный оборот или подожди накопления данных.";tr.appendChild(e);tb.appendChild(tr)}
 }
 $("lg").onchange=load;$("bs").onchange=()=>{$("mv").value=MINV[+$("bs").value];render()};
-["mv","so","q"].forEach(i=>$(i).oninput=render);
+$("so").onchange=()=>{S={k:$("so").value,d:-1};render()};
+["mv","q"].forEach(i=>$(i).oninput=render);
 init();setInterval(async()=>{try{leagues=await j("data/ggg-leagues.json");await load()}catch(e){}},300000);
 </script></body></html>

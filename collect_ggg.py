@@ -66,21 +66,37 @@ def pretty(n, tail):
     return n or re.sub(r"(?<=[a-z])(?=[A-Z])", " ", tail)
 
 def img_names():
-    """tail of metadata id -> (name, image) taken from poe.ninja files, if present."""
-    out = {}
+    """poe.ninja items -> (by image tail: list of (name,img), by normalised name: (name,img))."""
+    by_img, by_name = {}, {}
     for fn in glob.glob(os.path.join(D, "h-*.json")):
         for v in (load(fn, {}).get("items") or {}).values():
-            i = v.get("i") or ""
+            i, n = v.get("i") or "", v.get("n")
             m = re.search(r"/gen/image/([^/]+)/", i)
-            if not m: continue
+            if not m or not n: continue
             try:
                 s = m.group(1).replace("-", "+").replace("_", "/"); s += "=" * (-len(s) % 4)
                 f = re.search(r'"f"\s*:\s*"([^"]+)"', base64.b64decode(s).decode("utf-8", "ignore"))
             except Exception: continue
-            if f:
-                t = f.group(1).split("/")[-1]
-                out.setdefault(t, (v.get("n"), i)); out.setdefault(norm(t), (v.get("n"), i))
-    return out
+            if not f: continue
+            n = pretty(n, "")
+            lst = by_img.setdefault(f.group(1).split("/")[-1], [])
+            if all(x[0] != n for x in lst): lst.append((n, i))
+            by_name.setdefault(norm(n), (n, i))
+    return by_img, by_name
+
+def resolve(tail, by_img, by_name):
+    """-> (name or None, image or None). Tiers: ...2 = Greater, ...3 = Perfect (share one icon)."""
+    d = re.search(r"\d+$", tail); d = d.group(0) if d else ""
+    base = tail[:len(tail) - len(d)]
+    if tail in by_name or norm(tail) in by_name: return by_name.get(norm(tail), (None, None))
+    c = by_img.get(base if d in ("2", "3") else tail) or by_img.get(base) or []
+    if not c: return None, None
+    pre = {"2": "Greater ", "3": "Perfect "}.get(d)
+    if pre:
+        hit = [x for x in c if x[0].startswith(pre)]
+        return hit[0] if hit else (None, c[0][1])
+    plain = [x for x in c if not x[0].startswith(("Greater ", "Perfect "))]
+    return plain[0] if len(plain) == 1 else (None, (plain or c)[0][1])
 
 def main():
     os.makedirs(D, exist_ok=True)
@@ -122,11 +138,11 @@ def main():
                 for k in h: ids.update(k.split("|"))
     lst.sort(key=lambda x: (x["league"] == "Standard", -x["ts"]))
     save(os.path.join(D, "ggg-leagues.json"), lst)
-    ninja, names, missing = img_names(), {}, []
+    (by_img, by_name), names, missing = img_names(), {}, []
     over = load(os.path.join(D, "names-override.json"), {})
     for i in ids:
         tail = i.split("/")[-1]
-        nm, im = ninja.get(tail) or ninja.get(norm(tail)) or (None, None)
+        nm, im = resolve(tail, by_img, by_name)
         if not nm and not BASE_NAMES.get(i): missing.append(i)
         names[i] = {"n": BASE_NAMES.get(i) or pretty(nm, tail)}
         if im: names[i]["i"] = im
