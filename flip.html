@@ -6,6 +6,7 @@
 :root{--bg:#fff;--fg:#1c1c1e;--mut:#6b6b70;--line:#e3e3e8;--card:#f6f6f9;--acc:#b4441c;--ok:#1d7a46}
 @media(prefers-color-scheme:dark){:root{--bg:#17171a;--fg:#ececf0;--mut:#9a9aa3;--line:#2c2c33;--card:#202026;--acc:#e8905f;--ok:#58c487}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif;padding:16px;max-width:1100px;margin:auto}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs a{padding:8px 14px;border:1px solid var(--line);border-radius:8px;color:var(--fg);text-decoration:none;background:var(--card)}.tabs a.on{background:var(--acc);color:#fff;border-color:var(--acc)}.how{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
 h1{font-size:18px;margin:0 0 4px}.sub{color:var(--mut);margin-bottom:12px}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
 select,input{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
@@ -17,18 +18,19 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:50
 button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:6px;cursor:pointer;margin-left:6px;font-size:12px}
 .hi{color:var(--ok);font-weight:600}footer{margin-top:18px;color:var(--mut);font-size:12px}
 </style></head><body>
+<nav class="tabs"><a href="index.html">Рынок (poe.ninja)</a><a class="on" href="flip.html">Флип на бирже (GGG)</a></nav>
 <h1>Флип на бирже валют</h1>
-<div class="sub">Реальные сделки за час (официальный API GGG). Это закрытый час, не живой стакан: куда смотреть в игре, а не готовая сделка.</div>
+<div class="how"><b>Как пользоваться.</b> Выбери валюту, в которой считаешь (обычно Divine или Chaos). Ищи предметы с большой «Разницей» и достаточным «Оборотом»: у них цена за последний час сильно колебалась, значит, там есть что перекупить. Потом найди этот предмет в игре на бирже, нажми Alt и проверь реальные заявки. Названия можно скопировать кнопкой copy. Данные за закрытый час, а не живой стакан.</div>
 <div class="bar">
  <label>Лига <select id="lg"></select></label>
- <label>Цена в <select id="bs"><option value="0">Divine</option><option value="1">Chaos</option><option value="2">Exalted</option></select></label>
- <label>Мин. оборот <input id="mv" type="number" min="0" step="any"></label>
- <label>Сортировка <select id="so"><option value="sc">Оценка</option><option value="sp">Разброс (час)</option><option value="md">Разброс (медиана 6ч)</option><option value="vb">Оборот</option></select></label>
+ <label>Считать в <select id="bs"><option value="0">Divine</option><option value="1">Chaos</option><option value="2">Exalted</option></select></label>
+ <label>Мин. оборот за час <input id="mv" type="number" min="0" step="any"></label>
+ <label>Сортировка <select id="so"><option value="sc">Лучшие кандидаты</option><option value="sp">Разница за час</option><option value="md">Обычная разница</option><option value="vb">Оборот</option></select></label>
  <label><input id="q" placeholder="поиск"></label>
- <span id="age" class="sub"></span>
+ <span id="age" class="sub"></span><span id="miss" class="sub"></span>
 </div>
-<div class="wrap"><table><thead><tr><th>Предмет</th><th>Покупка (мин.)</th><th>Продажа (макс.)</th><th>Разброс</th><th>Медиана 6ч</th><th>Оборот</th><th>На бирже</th><th>Часов</th></tr></thead><tbody id="tb"></tbody></table></div>
-<footer>Разброс = высший курс сделки за час / низший − 1. Большой разброс при малом обороте часто значит единичную сделку или округление: такие строки отсеиваются порогом оборота. «Часов» — в скольких из последних 6 часов предмет торговался.<br>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
+<div class="wrap"><table><thead><tr><th>Предмет</th><th>Дешевле всего за час</th><th>Дороже всего за час</th><th>Разница</th><th>Обычная разница (6ч)</th><th>Оборот за час</th><th>Лежит на бирже, шт.</th><th>Торговался (из 6 ч)</th></tr></thead><tbody id="tb"></tbody></table></div>
+<footer>Разница = высший курс сделки за час / низший − 1. Большой разброс при малом обороте часто значит единичную сделку или округление: такие строки отсеиваются порогом оборота. «Торговался» — в скольких из последних 6 часов предмет торговался.<br>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
 <script>
 const BASES=["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/Currency/CurrencyAddModToRare"];
 const MINV=[2,30,300],$=i=>document.getElementById(i);
@@ -38,7 +40,7 @@ const sig=x=>x==null?"":x>=100?Math.round(x).toLocaleString("ru"):+x.toPrecision
 const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
 const nm=id=>(names[id]&&names[id].n)||id.split("/").pop();
 async function init(){
-  try{leagues=await j("data/ggg-leagues.json");names=await j("data/names.json")}catch(e){$("age").textContent="Данных пока нет: "+e.message;$("age").className="warn";return}
+  try{leagues=await j("data/ggg-leagues.json");names=await j("data/names.json");j("data/names-missing.json").then(m=>{if(m.length)$("miss").textContent=" · у "+m.length+" предметов нет игрового названия (показан код)"}).catch(()=>{})}catch(e){$("age").textContent="Данных пока нет: "+e.message;$("age").className="warn";return}
   $("lg").innerHTML="";leagues.forEach(l=>{const o=document.createElement("option");o.value=l.slug;o.textContent=l.league;$("lg").appendChild(o)});
   const s=JSON.parse(localStorage.getItem("flipset")||"{}");
   if(s.lg&&leagues.some(l=>l.slug==s.lg))$("lg").value=s.lg;if(s.bs)$("bs").value=s.bs;$("mv").value=s.mv||MINV[+$("bs").value];

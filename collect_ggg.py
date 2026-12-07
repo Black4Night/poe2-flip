@@ -57,6 +57,14 @@ def load(p, default):
 def save(p, o):
     with open(p, "w", encoding="utf-8") as f: json.dump(o, f, separators=(",", ":"), ensure_ascii=False)
 
+def norm(x): return re.sub(r"[^a-z0-9]", "", (x or "").lower())
+
+def pretty(n, tail):
+    """Readable name; ninja sometimes gives a code like 'vaal-siphoner' instead of a name."""
+    if n and " " not in n and re.search(r"[-_]|^[a-z]", n):
+        return " ".join(w.capitalize() for w in re.split(r"[-_]+", n) if w)
+    return n or re.sub(r"(?<=[a-z])(?=[A-Z])", " ", tail)
+
 def img_names():
     """tail of metadata id -> (name, image) taken from poe.ninja files, if present."""
     out = {}
@@ -67,9 +75,11 @@ def img_names():
             if not m: continue
             try:
                 s = m.group(1).replace("-", "+").replace("_", "/"); s += "=" * (-len(s) % 4)
-                f = re.search(r'"f":"([^"]+)"', base64.b64decode(s).decode("utf-8", "ignore"))
+                f = re.search(r'"f"\s*:\s*"([^"]+)"', base64.b64decode(s).decode("utf-8", "ignore"))
             except Exception: continue
-            if f: out.setdefault(f.group(1).split("/")[-1], (v.get("n"), i))
+            if f:
+                t = f.group(1).split("/")[-1]
+                out.setdefault(t, (v.get("n"), i)); out.setdefault(norm(t), (v.get("n"), i))
     return out
 
 def main():
@@ -112,12 +122,17 @@ def main():
                 for k in h: ids.update(k.split("|"))
     lst.sort(key=lambda x: (x["league"] == "Standard", -x["ts"]))
     save(os.path.join(D, "ggg-leagues.json"), lst)
-    ninja, names = img_names(), {}
+    ninja, names, missing = img_names(), {}, []
+    over = load(os.path.join(D, "names-override.json"), {})
     for i in ids:
-        tail = i.split("/")[-1]; nm, im = ninja.get(tail, (None, None))
-        names[i] = {"n": BASE_NAMES.get(i) or nm or re.sub(r"(?<=[a-z])(?=[A-Z])", " ", tail)}
+        tail = i.split("/")[-1]
+        nm, im = ninja.get(tail) or ninja.get(norm(tail)) or (None, None)
+        if not nm and not BASE_NAMES.get(i): missing.append(i)
+        names[i] = {"n": BASE_NAMES.get(i) or pretty(nm, tail)}
         if im: names[i]["i"] = im
+        if isinstance(over.get(i), dict): names[i].update(over[i])
     save(os.path.join(D, "names.json"), names)
-    print(f"ok requests={n} errors={errs} leagues={len(lst)} next={st.get('next')}")
+    save(os.path.join(D, "names-missing.json"), sorted(missing))
+    print(f"names missing={len(missing)} ok requests={n} errors={errs} leagues={len(lst)} next={st.get('next')}")
 
 if __name__ == "__main__": main()
