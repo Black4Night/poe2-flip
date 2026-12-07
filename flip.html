@@ -13,52 +13,60 @@ select,input{background:var(--card);color:var(--fg);border:1px solid var(--line)
 input[type=number]{width:90px}.warn{color:var(--acc)}
 .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500;cursor:pointer;user-select:none}th.on{color:var(--acc)}.via{color:var(--mut);font-size:11px;margin-left:6px}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500;cursor:pointer;user-select:none}th.on{color:var(--acc)}.guess{font-style:italic}.via{color:var(--mut);font-size:11px;margin-left:6px}
 .ic{width:24px;height:24px;vertical-align:middle;margin-right:6px;display:inline-block}
 button{background:none;border:1px solid var(--line);color:var(--mut);border-radius:6px;cursor:pointer;margin-left:6px;font-size:12px}
-.hi{color:var(--ok);font-weight:600}footer{margin-top:18px;color:var(--mut);font-size:12px}
+.hi{color:var(--ok);font-weight:600}.lo{color:var(--acc);font-weight:600}footer{margin-top:18px;color:var(--mut);font-size:12px}
 </style></head><body>
 <nav class="tabs"><a href="index.html">Рынок (poe.ninja)</a><a class="on" href="flip.html">Флип на бирже (GGG)</a></nav>
 <h1>Флип на бирже валют</h1>
-<div class="how"><b>Как пользоваться.</b> Выбери валюту, в которой считаешь (обычно Divine или Chaos). Ищи предметы с большой «Разницей» и достаточным «Оборотом»: у них цена за последний час сильно колебалась, значит, там есть что перекупить. Потом найди этот предмет в игре на бирже, нажми Alt и проверь реальные заявки. Названия можно скопировать кнопкой copy. Данные за закрытый час, а не живой стакан.</div>
+<div class="how"><b>Что здесь смотреть.</b>
+<ol style="margin:6px 0 0 18px;padding:0">
+<li><b>Оборот за час</b> — главное. Чем он больше, тем быстрее исполнятся твои заявки. Предметы с маленьким оборотом для флипа не берём.</li>
+<li><b>Средняя цена сделок</b> — по какой цене предмет реально продавался за час. <b>Сдвиг цены</b> — как она изменилась по сравнению с предыдущими часами: растёт или падает.</li>
+<li><b>Диапазон</b> (мин–макс) серый и справочный: в него попадают случайные сделки по странным ценам, прибыли он не показывает.</li>
+<li><b>Прибыль флипа</b> — это разница между лучшей заявкой на покупку и на продажу в окне Alt в игре у Ange. Сайт её видеть не может. Он подсказывает, <i>какие предметы открыть</i>: ходовые и с понятной ценой. Дальше смотришь разницу в игре и ставишь свои заявки внутри неё. Не забудь про плату золотом за сделки.</li>
+</ol>
+<div style="margin-top:6px;color:var(--mut)">Названия с ✎ угаданы по коду: нажми ✎ и впиши игровое название, оно сохранится в браузере.</div></div>
 <div class="bar">
  <label>Лига <select id="lg"></select></label>
  <label>Считать в <select id="bs"><option value="0">Divine</option><option value="1">Chaos</option><option value="2">Exalted</option></select></label>
  <label>Мин. оборот за час <input id="mv" type="number" min="0" step="any"></label>
- <label>Сортировка <select id="so"><option value="sc">Лучшие кандидаты</option><option value="sp">Разница за час</option><option value="md">Обычная разница</option><option value="vb">Оборот</option></select></label>
+ <label>Сортировка <select id="so"><option value="vb">Самые ходовые</option><option value="up">Сильнее всего растут</option><option value="dn">Сильнее всего падают</option></select></label>
  <label><input id="q" placeholder="поиск"></label>
- <span id="age" class="sub"></span><span id="miss" class="sub"></span>
+ <span id="age" class="sub"></span><button id="expn">Скопировать мои названия</button><span id="miss" class="sub"></span>
 </div>
 <div class="wrap"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
-<footer>Разница = высший курс сделки за час / низший − 1. Большой разброс при малом обороте часто значит единичную сделку или округление: такие строки отсеиваются порогом оборота. «Торговался» — в скольких из последних 6 часов предмет торговался. «через Divine» — у предмета нет прямой пары с выбранной валютой, цена пересчитана по курсу биржи. Клик по заголовку колонки сортирует таблицу.<br>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
+<footer>Средняя цена = всего заплачено за час / сколько штук куплено (по данным биржи). «Торговался» — в скольких из последних 6 часов были сделки. «через Divine» — прямой пары с выбранной валютой нет, цена пересчитана по курсу биржи. Клик по заголовку сортирует таблицу. Свои названия можно сохранить навсегда: нажми «Скопировать мои названия» и вставь текст в файл data/names-override.json в репозитории.<br>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
 <script>
 const BASES=["Metadata/Items/Currency/CurrencyModValues","Metadata/Items/Currency/CurrencyRerollRare","Metadata/Items/Currency/CurrencyAddModToRare"],BN=["Divine","Chaos","Exalted"];
 const MINV=[2,30,300],$=i=>document.getElementById(i);
-const COLS=[["nm","Предмет"],["lo","Дешевле всего за час"],["hi","Дороже всего за час"],["sp","Разница"],["md","Обычная разница (6ч)"],["vb","Оборот за час"],["st","Лежит на бирже, шт."],["n","Торговался (из 6 ч)"],["sc","Оценка"]];
-let leagues=[],names={},data=null,S={k:"sc",d:-1};
+const COLS=[["nm","Предмет"],["avg","Средняя цена сделок"],["tr","Сдвиг цены"],["vb","Оборот за час"],["n","Торговался (из 6 ч)"],["lo","Диапазон за час (мин–макс)"],["st","Лежит на бирже, шт."]];
+let leagues=[],names={},data=null,S={k:"vb",d:-1},miss=new Set(),REN={};
+try{REN=JSON.parse(localStorage.getItem("flipren")||"{}")}catch(e){}
 const j=async u=>{const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()};
-const sig=x=>x==null?"":x>=100?Math.round(x).toLocaleString("ru"):+x.toPrecision(3);
+const sig=x=>x==null?"—":x>=100?Math.round(x).toLocaleString("ru"):+x.toPrecision(3);
 const med=a=>{a=[...a].sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2};
-const nm=id=>(names[id]&&names[id].n)||id.split("/").pop();
-/* price of 1 unit of base A expressed in base B, using the hour's Chaos/Divine/Exalted pairs */
+const nm=id=>(REN[id]&&REN[id].n)||(names[id]&&names[id].n)||id.split("/").pop();
+const norm=x=>(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 function rateAB(hs,hr,A,B){
   if(A===B)return 1;const ia=BASES.indexOf(A),ib=BASES.indexOf(B);
   const mid=(h,k)=>{const v=data.hours[h]&&data.hours[h][k];return v?(v[0]+v[1])/2:null};
-  const get=(k)=>{let v=mid(hr,k);if(v==null)for(let i=hs.length-1;i>=0&&v==null;i--)v=mid(hs[i],k);return v};
-  if(ia>ib){const v=get(A+"|"+B);return v}            /* A less valuable than B: direct pair */
-  const v=get(B+"|"+A);return v?1/v:null;               /* A more valuable: invert */
+  const get=k=>{let v=mid(hr,k);for(let i=hs.length-1;i>=0&&v==null;i--)v=mid(hs[i],k);return v};
+  if(ia>ib)return get(A+"|"+B);
+  const v=get(B+"|"+A);return v?1/v:null;
 }
 function compute(data_,bi,mv,q){
-  data=data_;const base=BASES[bi],hs=Object.keys(data.hours).map(Number).sort((a,b)=>a-b),top=hs[hs.length-1],rows={};
+  data=data_;const base=BASES[bi],hs=Object.keys(data.hours).map(Number).sort((a,b)=>a-b),top=hs[hs.length-1],rows={},order=[base,...BASES.filter(b=>b!==base)];
   for(const h of hs.slice(-6)){
     const seen={};
-    const order=[base,...BASES.filter(b=>b!==base)];
     for(const [k,v] of Object.entries(data.hours[h])){
       const [it,b]=k.split("|");if(it===base)continue;
-      const prev=seen[it];if(prev&&prev.b===base)continue;
-      if(b!==base&&prev&&order.indexOf(prev.b)<order.indexOf(b))continue;
+      const prev=seen[it];if(prev&&order.indexOf(prev.b)<=order.indexOf(b))continue;
       let f=1;if(b!==base){f=rateAB(hs,h,b,base);if(!f)continue}
-      seen[it]={b,lo:v[0]*f,hi:v[1]*f,vb:v[3]*f,st:v[4],via:b!==base?BN[BASES.indexOf(b)]:""};
+      const lo=v[0]*f,hi=v[1]*f;let avg=v[2]>0?v[3]*f/v[2]:null;
+      if(avg!=null&&(avg<lo*0.8||avg>hi*1.25))avg=null;      /* sanity: average must lie inside the range */
+      seen[it]={b,lo,hi,avg,vb:v[3]*f,st:v[4],via:b!==base?BN[BASES.indexOf(b)]:""};
     }
     for(const [it,r] of Object.entries(seen))(rows[it]=rows[it]||[]).push({h,...r});
   }
@@ -66,17 +74,17 @@ function compute(data_,bi,mv,q){
   for(const [it,a] of Object.entries(rows)){
     const l=a[a.length-1];if(l.h<top-2*3600||l.vb<mv||!l.lo)continue;
     if(q&&!nm(it).toLowerCase().includes(q))continue;
-    const sp=l.hi/l.lo-1,md=med(a.map(x=>x.hi/x.lo-1));
-    out.push({it,nm:nm(it),lo:l.lo,hi:l.hi,sp,md,vb:l.vb,st:l.st,n:a.length,via:l.via,sc:Math.min(md,1)*Math.log10(1+l.vb)*(a.length/6)});
+    const prev=a.slice(0,-1).map(x=>x.avg).filter(x=>x!=null),tr=l.avg!=null&&prev.length?l.avg/med(prev)-1:null;
+    out.push({it,nm:nm(it),avg:l.avg,tr,lo:l.lo,hi:l.hi,vb:l.vb,st:l.st,n:a.length,via:l.via});
   }
   return {out,top};
 }
 function heads(){
   $("hd").innerHTML="";COLS.forEach(([k,t])=>{const th=document.createElement("th");th.textContent=t+(S.k===k?(S.d<0?" ▼":" ▲"):"");if(S.k===k)th.className="on";
-    th.onclick=()=>{S=S.k===k?{k,d:-S.d}:{k,d:k==="nm"?1:-1};if(["sc","sp","md","vb"].includes(S.k))$("so").value=S.k;render()};$("hd").appendChild(th)});
+    th.onclick=()=>{S=S.k===k?{k,d:-S.d}:{k,d:k==="nm"?1:-1};render()};$("hd").appendChild(th)});
 }
 async function init(){
-  try{leagues=await j("data/ggg-leagues.json");names=await j("data/names.json");j("data/names-missing.json").then(m=>{if(m.length)$("miss").textContent=" · у "+m.length+" предметов название угадано по коду (мелкие, редкие)"}).catch(()=>{})}catch(e){$("age").textContent="Данных пока нет: "+e.message;$("age").className="warn";return}
+  try{leagues=await j("data/ggg-leagues.json");names=await j("data/names.json");j("data/names-missing.json").then(m=>{miss=new Set(m);render()}).catch(()=>{})}catch(e){$("age").textContent="Данных пока нет: "+e.message;$("age").className="warn";return}
   $("lg").innerHTML="";leagues.forEach(l=>{const o=document.createElement("option");o.value=l.slug;o.textContent=l.league;$("lg").appendChild(o)});
   let s={};try{s=JSON.parse(localStorage.getItem("flipset")||"{}")}catch(e){}
   if(s.lg&&leagues.some(l=>l.slug==s.lg))$("lg").value=s.lg;if(s.bs)$("bs").value=s.bs;$("mv").value=s.mv||MINV[+$("bs").value];
@@ -86,27 +94,37 @@ async function load(){
   try{data=await j("data/ggg-"+$("lg").value+".json")}catch(e){$("age").textContent=e.message;$("age").className="warn";return}
   render();
 }
+function rename(id){
+  const v=prompt("Название предмета в игре:",nm(id));if(!v)return;const e={n:v.trim()};
+  for(const [k,x] of Object.entries(names))if(x.i&&norm(x.n)===norm(v)){e.i=x.i;break}   /* reuse a known image */
+  REN[id]=e;try{localStorage.setItem("flipren",JSON.stringify(REN))}catch(x){}render();
+}
 function render(){
   if(!data)return;const bi=+$("bs").value,mv=+$("mv").value||0,q=$("q").value.toLowerCase();
   try{localStorage.setItem("flipset",JSON.stringify({lg:$("lg").value,bs:$("bs").value,mv:$("mv").value}))}catch(e){}
   const {out,top}=compute(data,bi,mv,q),ageH=(Date.now()/1000-(top+3600))/3600;
   $("age").textContent="Последний закрытый час: "+new Date(top*1000).toLocaleString("ru",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+(ageH>4?" · данные устарели на "+ageH.toFixed(1)+" ч, проверь сборщик":"")+" · строк: "+out.length;
   $("age").className="sub"+(ageH>4?" warn":"");heads();
-  const k=S.k;out.sort((x,y)=>k==="nm"?S.d*x.nm.localeCompare(y.nm):S.d*(x[k]-y[k]));
+  const k=S.k,so=$("so").value;
+  if(so==="up"||so==="dn"){out.sort((x,y)=>(so==="up"?-1:1)*((x.tr??(so==="up"?-9:9))-(y.tr??(so==="up"?-9:9))))}
+  else out.sort((x,y)=>k==="nm"?S.d*x.nm.localeCompare(y.nm):S.d*(((x[k]??-1e18))-((y[k]??-1e18))));
   const tb=$("tb");tb.innerHTML="";
   out.slice(0,200).forEach(r=>{
     const tr=document.createElement("tr"),td=t=>{const e=document.createElement("td");e.textContent=t;tr.appendChild(e);return e};
-    const f=td("");f.title=r.it;
-    if(names[r.it]&&names[r.it].i){const im=new Image();im.className="ic";im.loading="lazy";im.src="https://web.poecdn.com"+names[r.it].i;im.onerror=()=>im.style.visibility="hidden";f.appendChild(im)}else{const s=document.createElement("span");s.className="ic";f.appendChild(s)}
-    f.appendChild(document.createTextNode(r.nm));
+    const f=td("");f.title=r.it;const img=(REN[r.it]&&REN[r.it].i)||(names[r.it]&&names[r.it].i);
+    if(img){const im=new Image();im.className="ic";im.loading="lazy";im.src="https://web.poecdn.com"+img;im.onerror=()=>im.style.visibility="hidden";f.appendChild(im)}else{const s=document.createElement("span");s.className="ic";f.appendChild(s)}
+    const guess=miss.has(r.it)&&!REN[r.it],tn=document.createElement("span");tn.textContent=r.nm;if(guess)tn.className="guess";f.appendChild(tn);
     if(r.via){const v=document.createElement("span");v.className="via";v.textContent="через "+r.via;f.appendChild(v)}
     const b=document.createElement("button");b.textContent="copy";b.onclick=()=>navigator.clipboard.writeText(r.nm);f.appendChild(b);
-    td(sig(r.lo));td(sig(r.hi));td((r.sp*100).toFixed(0)+"%").className=r.sp>.1?"hi":"";td((r.md*100).toFixed(0)+"%");td(sig(r.vb));td(sig(r.st));td(r.n+"/6");td(r.sc.toFixed(2));
+    if(guess){const e=document.createElement("button");e.textContent="✎";e.title="Указать игровое название";e.onclick=()=>rename(r.it);f.appendChild(e)}
+    td(sig(r.avg));const t=td(r.tr==null?"—":(r.tr>0?"+":"")+(r.tr*100).toFixed(0)+"%");t.className=r.tr==null?"":r.tr>0.03?"hi":r.tr<-0.03?"lo":"";
+    td(sig(r.vb));td(r.n+"/6");const g=td(sig(r.lo)+" – "+sig(r.hi));g.style.color="var(--mut)";td(sig(r.st));
     tb.appendChild(tr)});
-  if(!out.length){const tr=document.createElement("tr"),e=document.createElement("td");e.colSpan=9;e.textContent="Нет строк: снизь минимальный оборот или подожди накопления данных.";tr.appendChild(e);tb.appendChild(tr)}
+  if(!out.length){const tr=document.createElement("tr"),e=document.createElement("td");e.colSpan=7;e.textContent="Нет строк: снизь минимальный оборот или подожди накопления данных.";tr.appendChild(e);tb.appendChild(tr)}
 }
+$("expn").onclick=()=>{navigator.clipboard.writeText(JSON.stringify(REN,null,1));$("expn").textContent="Скопировано";setTimeout(()=>$("expn").textContent="Скопировать мои названия",2000)};
 $("lg").onchange=load;$("bs").onchange=()=>{$("mv").value=MINV[+$("bs").value];render()};
-$("so").onchange=()=>{S={k:$("so").value,d:-1};render()};
+$("so").onchange=()=>{const v=$("so").value;if(v==="vb")S={k:"vb",d:-1};render()};
 ["mv","q"].forEach(i=>$(i).oninput=render);
 init();setInterval(async()=>{try{leagues=await j("data/ggg-leagues.json");await load()}catch(e){}},300000);
 </script></body></html>
