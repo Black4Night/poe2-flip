@@ -535,5 +535,191 @@
  },
  "Metadata/Items/Currency/OmenOnExaltAddTwoMods": {
   "n": "Omen of Greater Exaltation"
+ },
+ "Metadata/Items/Currency/DistilledEmotion1": {
+  "n": "Diluted Liquid Ire"
+ },
+ "Metadata/Items/Currency/DistilledEmotionTimeLost1": {
+  "n": "Ancient Diluted Liquid Ire"
+ },
+ "Metadata/Items/Currency/DistilledEmotion2": {
+  "n": "Diluted Liquid Guilt"
+ },
+ "Metadata/Items/Currency/DistilledEmotionTimeLost2": {
+  "n": "Ancient Diluted Liquid Guilt"
+ },
+ "Metadata/Items/Currency/DistilledEmotion3": {
+  "n": "Diluted Liquid Greed"
+ },
+ "Metadata/Items/Currency/DistilledEmotionTimeLost3": {
+  "n": "Ancient Diluted Liquid Greed"
+ },
+ "Metadata/Items/Currency/DistilledEmotion4": {
+  "n": "Liquid Paranoia"
+ },
+ "Metadata/Items/Currency/DistilledEmotionTimeLost4": {
+  "n": "Ancient Liquid Paranoia"
+ },
+ "Metadata/Items/Currency/DistilledEmotion5": {
+  "n": "Liquid Envy"
+ },
+ "Metadata/Items/Currency/DistilledEmotionTimeLost5": {
+  "n": "Ancient Liquid Envy"
+ },
+ "Metadata/Items/Currency/DistilledEmotion6": {
+  "n": "Liquid Disgust"
+ },
+ "Metadata/Items/Currency/DistilledEmotionTimeLost6": {
+  "n": "Ancient Liquid Disgust"
+ },
+ "Metadata/Items/Currency/DistilledEmotion7": {
+  "n": "Liquid Despair"
+ },
+ "Metadata/Items/Currency/DistilledEmotionTimeLost7": {
+  "n": "Ancient Liquid Despair"
+ },
+ "Metadata/Items/Currency/DistilledEmotion8": {
+  "n": "Concentrated Liquid Fear"
+ },
+ "Metadata/Items/Currency/DistilledEmotionTimeLost8": {
+  "n": "Ancient Concentrated Liquid Fear"
+ },
+ "Metadata/Items/Currency/DistilledEmotion9": {
+  "n": "Concentrated Liquid Suffering"
+ },
+ "Metadata/Items/Currency/DistilledEmotionTimeLost9": {
+  "n": "Ancient Concentrated Liquid Suffering"
+ },
+ "Metadata/Items/Currency/DistilledEmotion10": {
+  "n": "Concentrated Liquid Isolation"
+ },
+ "Metadata/Items/Currency/DistilledEmotionTimeLost10": {
+  "n": "Ancient Concentrated Liquid Isolation"
+ },
+ "Metadata/Items/Currency/CurrencyAddSkillGemSocket3": {
+  "n": "Lesser Jeweller's Orb"
+ },
+ "Metadata/Items/Currency/CurrencyAddSkillGemSocket4": {
+  "n": "Greater Jeweller's Orb"
+ },
+ "Metadata/Items/Currency/CurrencyAddSkillGemSocket5": {
+  "n": "Perfect Jeweller's Orb"
+ },
+ "Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod1": {
+  "n": "Omen of the Sovereign"
+ },
+ "Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod2": {
+  "n": "Omen of the Liege"
+ },
+ "Metadata/Items/Currency/OmenOnAbyssGuarenteeLichTypeMod3": {
+  "n": "Omen of the Blackblooded"
+ },
+ "Metadata/Items/Currency/CurrencyIncursionDoubleCorruptGem": {
+  "n": "Crystallised Corruption"
+ },
+ "Metadata/Items/Currency/CurrencyIncursionMutateUnique": {
+  "n": "Vaal Cultivation Orb"
+ },
+ "Metadata/Items/Currency/CurrencyIncursionVaalIncubator": {
+  "n": "Vaal Siphoner"
+ },
+ "Metadata/Items/Currency/CurrencyIncursionMutateCorruptionEnchantArmour": {
+  "n": "Kopec's Orb of Sacrifice"
+ },
+ "Metadata/Items/Gem/SupportGemAmanamusTithe": {
+  "n": "Amanamu's Tithe"
+ },
+ "Metadata/Items/Gem/SupportGemArakaalisLust": {
+  "n": "Arakaali's Lust"
+ },
+ "Metadata/Items/Gem/SupportGemArbitersIgnition": {
+  "n": "Arbiter's Ignition"
+ },
+ "Metadata/Items/Gem/SupportGemArbitersReach": {
+  "n": "Arbiter's Reach"
+ },
+ "Metadata/Items/Gem/SupportGemAtzirisAllure": {
+  "n": "Atziri's Allure"
+ },
+ "Metadata/Items/Gem/SupportGemAtzirisCommunion": {
+  "n": "Atziri's Communion"
+ },
+ "Metadata/Items/Gem/SupportGemAtzirisImpatience": {
+  "n": "Atziri's Impatience"
+ },
+ "Metadata/Items/Gem/SupportGemDaressosPassion": {
+  "n": "Daresso's Passion"
+ },
+ "Metadata/Items/Gem/SupportGemDiallasDesire": {
+  "n": "Dialla's Desire"
+ },
+ "Metadata/Items/Gem/SupportGemDoedresUndoing": {
+  "n": "Doedre's Undoing"
+ },
+ "Metadata/Items/Gem/SupportGemEshsRadiance": {
+  "n": "Esh's Radiance"
+ },
+ "Metadata/Items/Gem/SupportGemGarukhansResolve": {
+  "n": "Garukhan's Resolve"
+ },
+ "Metadata/Items/Gem/SupportGemHayoxisFulmination": {
+  "n": "Hayoxi's Fulmination"
+ },
+ "Metadata/Items/Gem/SupportGemKaomsMadness": {
+  "n": "Kaom's Madness"
+ },
+ "Metadata/Items/Gem/SupportGemKulemaksDominion": {
+  "n": "Kulemak's Dominion"
+ },
+ "Metadata/Items/Gem/SupportGemKurgalsLeash": {
+  "n": "Kurgal's Leash"
+ },
+ "Metadata/Items/Gem/SupportGemPrototypeSeventeen": {
+  "n": "Prototype Seventeen"
+ },
+ "Metadata/Items/Gem/SupportGemRakiatasFlow": {
+  "n": "Rakiata's Flow"
+ },
+ "Metadata/Items/Gem/SupportGemRigwaldsFerocity": {
+  "n": "Rigwald's Ferocity"
+ },
+ "Metadata/Items/Gem/SupportGemTacatisIre": {
+  "n": "Tacati's Ire"
+ },
+ "Metadata/Items/Gem/SupportGemTulsStillness": {
+  "n": "Tul's Stillness"
+ },
+ "Metadata/Items/Gem/SupportGemUhtredsAugury": {
+  "n": "Uhtred's Augury"
+ },
+ "Metadata/Items/Gem/SupportGemUhtredsExodus": {
+  "n": "Uhtred's Exodus"
+ },
+ "Metadata/Items/Gem/SupportGemUhtredsOmen": {
+  "n": "Uhtred's Omen"
+ },
+ "Metadata/Items/Gem/SupportGemUulNetolsEmbrace": {
+  "n": "Uul-Netol's Embrace"
+ },
+ "Metadata/Items/Gem/SupportGemXophsPyre": {
+  "n": "Xoph's Pyre"
+ },
+ "Metadata/Items/Gems/SupportGemAhnsCitadel": {
+  "n": "Ahn's Citadel"
+ },
+ "Metadata/Items/Gems/SupportGemAilithLineage": {
+  "n": "Ailith's Chimes"
+ },
+ "Metadata/Items/Gems/SupportGemAtaluiBloodletting": {
+  "n": "Atalui's Bloodletting"
+ },
+ "Metadata/Items/Gems/SupportGemBrutusBrain": {
+  "n": "Brutus' Brain"
+ },
+ "Metadata/Items/Gems/SupportGemEonyrsThunder": {
+  "n": "Eonyr's Thunder"
+ },
+ "Metadata/Items/Gems/SupportGemUruksSmelting": {
+  "n": "Uruk's Smelting"
  }
 }
