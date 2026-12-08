@@ -1,0 +1,539 @@
+{
+ "Metadata/Items/Currency/CurrencyEssenceAttack": {
+  "n": "Essence of Battle"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceAttack": {
+  "n": "Lesser Essence of Battle"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceAttack": {
+  "n": "Greater Essence of Battle"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceAttack": {
+  "n": "Perfect Essence of Battle"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceAttribute": {
+  "n": "Essence of the Infinite"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceAttribute": {
+  "n": "Lesser Essence of the Infinite"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceAttribute": {
+  "n": "Greater Essence of the Infinite"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceAttribute": {
+  "n": "Perfect Essence of the Infinite"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceCaster": {
+  "n": "Essence of Sorcery"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceCaster": {
+  "n": "Lesser Essence of Sorcery"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceCaster": {
+  "n": "Greater Essence of Sorcery"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceCaster": {
+  "n": "Perfect Essence of Sorcery"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceChaos": {
+  "n": "Essence of Ruin"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceChaos": {
+  "n": "Lesser Essence of Ruin"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceChaos": {
+  "n": "Greater Essence of Ruin"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceChaos": {
+  "n": "Perfect Essence of Ruin"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceCold": {
+  "n": "Essence of Ice"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceCold": {
+  "n": "Lesser Essence of Ice"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceCold": {
+  "n": "Greater Essence of Ice"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceCold": {
+  "n": "Perfect Essence of Ice"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceColdResist": {
+  "n": "Essence of Thawing"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceColdResist": {
+  "n": "Lesser Essence of Thawing"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceColdResist": {
+  "n": "Greater Essence of Thawing"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceColdResist": {
+  "n": "Perfect Essence of Thawing"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceDefences": {
+  "n": "Essence of Enhancement"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceDefences": {
+  "n": "Lesser Essence of Enhancement"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceDefences": {
+  "n": "Greater Essence of Enhancement"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceDefences": {
+  "n": "Perfect Essence of Enhancement"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceFire": {
+  "n": "Essence of Flames"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceFire": {
+  "n": "Lesser Essence of Flames"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceFire": {
+  "n": "Greater Essence of Flames"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceFire": {
+  "n": "Perfect Essence of Flames"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceFireResist": {
+  "n": "Essence of Insulation"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceFireResist": {
+  "n": "Lesser Essence of Insulation"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceFireResist": {
+  "n": "Greater Essence of Insulation"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceFireResist": {
+  "n": "Perfect Essence of Insulation"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceLife": {
+  "n": "Essence of the Body"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceLife": {
+  "n": "Lesser Essence of the Body"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceLife": {
+  "n": "Greater Essence of the Body"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceLife": {
+  "n": "Perfect Essence of the Body"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceLightning": {
+  "n": "Essence of Electricity"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceLightning": {
+  "n": "Lesser Essence of Electricity"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceLightning": {
+  "n": "Greater Essence of Electricity"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceLightning": {
+  "n": "Perfect Essence of Electricity"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceLightningResist": {
+  "n": "Essence of Grounding"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceLightningResist": {
+  "n": "Lesser Essence of Grounding"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceLightningResist": {
+  "n": "Greater Essence of Grounding"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceLightningResist": {
+  "n": "Perfect Essence of Grounding"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceMana": {
+  "n": "Essence of the Mind"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceMana": {
+  "n": "Lesser Essence of the Mind"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceMana": {
+  "n": "Greater Essence of the Mind"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceMana": {
+  "n": "Perfect Essence of the Mind"
+ },
+ "Metadata/Items/Currency/CurrencyEssencePhysical": {
+  "n": "Essence of Abrasion"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssencePhysical": {
+  "n": "Lesser Essence of Abrasion"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssencePhysical": {
+  "n": "Greater Essence of Abrasion"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssencePhysical": {
+  "n": "Perfect Essence of Abrasion"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceRarity": {
+  "n": "Essence of Opulence"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceRarity": {
+  "n": "Lesser Essence of Opulence"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceRarity": {
+  "n": "Greater Essence of Opulence"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceRarity": {
+  "n": "Perfect Essence of Opulence"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceSpeed": {
+  "n": "Essence of Haste"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceSpeed": {
+  "n": "Lesser Essence of Haste"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceSpeed": {
+  "n": "Greater Essence of Haste"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceSpeed": {
+  "n": "Perfect Essence of Haste"
+ },
+ "Metadata/Items/Currency/CurrencyEssenceSpeedCaster": {
+  "n": "Essence of Alacrity"
+ },
+ "Metadata/Items/Currency/CurrencyLesserEssenceSpeedCaster": {
+  "n": "Lesser Essence of Alacrity"
+ },
+ "Metadata/Items/Currency/CurrencyGreaterEssenceSpeedCaster": {
+  "n": "Greater Essence of Alacrity"
+ },
+ "Metadata/Items/Currency/CurrencyPerfectEssenceSpeedCaster": {
+  "n": "Perfect Essence of Alacrity"
+ },
+ "Metadata/Items/SoulCores/RuneFire": {
+  "n": "Desert Rune"
+ },
+ "Metadata/Items/SoulCores/RuneFireLesser": {
+  "n": "Lesser Desert Rune"
+ },
+ "Metadata/Items/SoulCores/RuneFireGreater": {
+  "n": "Greater Desert Rune"
+ },
+ "Metadata/Items/SoulCores/RuneFirePerfect": {
+  "n": "Perfect Desert Rune"
+ },
+ "Metadata/Items/SoulCores/RuneCold": {
+  "n": "Glacial Rune"
+ },
+ "Metadata/Items/SoulCores/RuneColdLesser": {
+  "n": "Lesser Glacial Rune"
+ },
+ "Metadata/Items/SoulCores/RuneColdGreater": {
+  "n": "Greater Glacial Rune"
+ },
+ "Metadata/Items/SoulCores/RuneColdPerfect": {
+  "n": "Perfect Glacial Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLightning": {
+  "n": "Storm Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLightningLesser": {
+  "n": "Lesser Storm Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLightningGreater": {
+  "n": "Greater Storm Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLightningPerfect": {
+  "n": "Perfect Storm Rune"
+ },
+ "Metadata/Items/SoulCores/RuneEnhance": {
+  "n": "Iron Rune"
+ },
+ "Metadata/Items/SoulCores/RuneEnhanceLesser": {
+  "n": "Lesser Iron Rune"
+ },
+ "Metadata/Items/SoulCores/RuneEnhanceGreater": {
+  "n": "Greater Iron Rune"
+ },
+ "Metadata/Items/SoulCores/RuneEnhancePerfect": {
+  "n": "Perfect Iron Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLife": {
+  "n": "Body Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLifeLesser": {
+  "n": "Lesser Body Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLifeGreater": {
+  "n": "Greater Body Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLifePerfect": {
+  "n": "Perfect Body Rune"
+ },
+ "Metadata/Items/SoulCores/RuneMana": {
+  "n": "Mind Rune"
+ },
+ "Metadata/Items/SoulCores/RuneManaLesser": {
+  "n": "Lesser Mind Rune"
+ },
+ "Metadata/Items/SoulCores/RuneManaGreater": {
+  "n": "Greater Mind Rune"
+ },
+ "Metadata/Items/SoulCores/RuneManaPerfect": {
+  "n": "Perfect Mind Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLifeRecovery": {
+  "n": "Rebirth Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLifeRecoveryLesser": {
+  "n": "Lesser Rebirth Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLifeRecoveryGreater": {
+  "n": "Greater Rebirth Rune"
+ },
+ "Metadata/Items/SoulCores/RuneLifeRecoveryPerfect": {
+  "n": "Perfect Rebirth Rune"
+ },
+ "Metadata/Items/SoulCores/RuneManaRecovery": {
+  "n": "Inspiration Rune"
+ },
+ "Metadata/Items/SoulCores/RuneManaRecoveryLesser": {
+  "n": "Lesser Inspiration Rune"
+ },
+ "Metadata/Items/SoulCores/RuneManaRecoveryGreater": {
+  "n": "Greater Inspiration Rune"
+ },
+ "Metadata/Items/SoulCores/RuneManaRecoveryPerfect": {
+  "n": "Perfect Inspiration Rune"
+ },
+ "Metadata/Items/SoulCores/RuneAccuracy": {
+  "n": "Vision Rune"
+ },
+ "Metadata/Items/SoulCores/RuneAccuracyLesser": {
+  "n": "Lesser Vision Rune"
+ },
+ "Metadata/Items/SoulCores/RuneAccuracyGreater": {
+  "n": "Greater Vision Rune"
+ },
+ "Metadata/Items/SoulCores/RuneAccuracyPerfect": {
+  "n": "Perfect Vision Rune"
+ },
+ "Metadata/Items/SoulCores/RuneStrength": {
+  "n": "Robust Rune"
+ },
+ "Metadata/Items/SoulCores/RuneStrengthLesser": {
+  "n": "Lesser Robust Rune"
+ },
+ "Metadata/Items/SoulCores/RuneStrengthGreater": {
+  "n": "Greater Robust Rune"
+ },
+ "Metadata/Items/SoulCores/RuneStrengthPerfect": {
+  "n": "Perfect Robust Rune"
+ },
+ "Metadata/Items/SoulCores/RuneDexterity": {
+  "n": "Adept Rune"
+ },
+ "Metadata/Items/SoulCores/RuneDexterityLesser": {
+  "n": "Lesser Adept Rune"
+ },
+ "Metadata/Items/SoulCores/RuneDexterityGreater": {
+  "n": "Greater Adept Rune"
+ },
+ "Metadata/Items/SoulCores/RuneDexterityPerfect": {
+  "n": "Perfect Adept Rune"
+ },
+ "Metadata/Items/SoulCores/RuneIntelligence": {
+  "n": "Resolve Rune"
+ },
+ "Metadata/Items/SoulCores/RuneIntelligenceLesser": {
+  "n": "Lesser Resolve Rune"
+ },
+ "Metadata/Items/SoulCores/RuneIntelligenceGreater": {
+  "n": "Greater Resolve Rune"
+ },
+ "Metadata/Items/SoulCores/RuneIntelligencePerfect": {
+  "n": "Perfect Resolve Rune"
+ },
+ "Metadata/Items/SoulCores/RuneStunLesser": {
+  "n": "Lesser Stone Rune"
+ },
+ "Metadata/Items/SoulCores/RuneStunGreater": {
+  "n": "Greater Stone Rune"
+ },
+ "Metadata/Items/SoulCores/RuneStunPerfect": {
+  "n": "Perfect Stone Rune"
+ },
+ "Metadata/Items/SoulCores/RuneWard1Normal": {
+  "n": "Ward Rune"
+ },
+ "Metadata/Items/SoulCores/RuneWard1Lesser": {
+  "n": "Lesser Ward Rune"
+ },
+ "Metadata/Items/SoulCores/RuneWard1Greater": {
+  "n": "Greater Ward Rune"
+ },
+ "Metadata/Items/SoulCores/RuneWard1Perfect": {
+  "n": "Perfect Ward Rune"
+ },
+ "Metadata/Items/Gems/SkillGemUncut1": {
+  "n": "Uncut Skill Gem (Level 1)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut2": {
+  "n": "Uncut Skill Gem (Level 2)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut3": {
+  "n": "Uncut Skill Gem (Level 3)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut4": {
+  "n": "Uncut Skill Gem (Level 4)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut5": {
+  "n": "Uncut Skill Gem (Level 5)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut6": {
+  "n": "Uncut Skill Gem (Level 6)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut7": {
+  "n": "Uncut Skill Gem (Level 7)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut8": {
+  "n": "Uncut Skill Gem (Level 8)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut9": {
+  "n": "Uncut Skill Gem (Level 9)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut10": {
+  "n": "Uncut Skill Gem (Level 10)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut11": {
+  "n": "Uncut Skill Gem (Level 11)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut12": {
+  "n": "Uncut Skill Gem (Level 12)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut13": {
+  "n": "Uncut Skill Gem (Level 13)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut14": {
+  "n": "Uncut Skill Gem (Level 14)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut15": {
+  "n": "Uncut Skill Gem (Level 15)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut16": {
+  "n": "Uncut Skill Gem (Level 16)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut17": {
+  "n": "Uncut Skill Gem (Level 17)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut18": {
+  "n": "Uncut Skill Gem (Level 18)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut19": {
+  "n": "Uncut Skill Gem (Level 19)"
+ },
+ "Metadata/Items/Gems/SkillGemUncut20": {
+  "n": "Uncut Skill Gem (Level 20)"
+ },
+ "Metadata/Items/Gems/SupportGemUncut1": {
+  "n": "Uncut Support Gem (Level 1)"
+ },
+ "Metadata/Items/Gems/SupportGemUncut2": {
+  "n": "Uncut Support Gem (Level 2)"
+ },
+ "Metadata/Items/Gems/SupportGemUncut3": {
+  "n": "Uncut Support Gem (Level 3)"
+ },
+ "Metadata/Items/Gems/SupportGemUncut4": {
+  "n": "Uncut Support Gem (Level 4)"
+ },
+ "Metadata/Items/Gems/SupportGemUncut5": {
+  "n": "Uncut Support Gem (Level 5)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut4": {
+  "n": "Uncut Spirit Gem (Level 4)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut5": {
+  "n": "Uncut Spirit Gem (Level 5)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut6": {
+  "n": "Uncut Spirit Gem (Level 6)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut7": {
+  "n": "Uncut Spirit Gem (Level 7)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut8": {
+  "n": "Uncut Spirit Gem (Level 8)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut9": {
+  "n": "Uncut Spirit Gem (Level 9)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut10": {
+  "n": "Uncut Spirit Gem (Level 10)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut11": {
+  "n": "Uncut Spirit Gem (Level 11)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut12": {
+  "n": "Uncut Spirit Gem (Level 12)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut13": {
+  "n": "Uncut Spirit Gem (Level 13)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut14": {
+  "n": "Uncut Spirit Gem (Level 14)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut15": {
+  "n": "Uncut Spirit Gem (Level 15)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut16": {
+  "n": "Uncut Spirit Gem (Level 16)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut17": {
+  "n": "Uncut Spirit Gem (Level 17)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut18": {
+  "n": "Uncut Spirit Gem (Level 18)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut19": {
+  "n": "Uncut Spirit Gem (Level 19)"
+ },
+ "Metadata/Items/Gems/ReservationGemUncut20": {
+  "n": "Uncut Spirit Gem (Level 20)"
+ },
+ "Metadata/Items/Currency/CurrencyCorrupt": {
+  "n": "Vaal Orb"
+ },
+ "Metadata/Items/Currency/CurrencyFractureRare": {
+  "n": "Fracturing Orb"
+ },
+ "Metadata/Items/Currency/CurrencyHinekorasLock": {
+  "n": "Hinekora's Lock"
+ },
+ "Metadata/Items/Currency/CurrencyUpgradeRandomly": {
+  "n": "Orb of Chance"
+ },
+ "Metadata/Items/Currency/CurrencyUpgradeRandomlyShard": {
+  "n": "Chance Shard"
+ },
+ "Metadata/Items/Currency/CurrencyRemoveMod": {
+  "n": "Orb of Annulment"
+ },
+ "Metadata/Items/Currency/OmenOnAnnulRemovePrefixes": {
+  "n": "Omen of Sinistral Annulment"
+ },
+ "Metadata/Items/Currency/OmenOnAnnulRemoveSuffixes": {
+  "n": "Omen of Dextral Annulment"
+ },
+ "Metadata/Items/Currency/OmenOnChaosPrefix": {
+  "n": "Omen of Sinistral Erasure"
+ },
+ "Metadata/Items/Currency/OmenOnChaosSuffix": {
+  "n": "Omen of Dextral Erasure"
+ },
+ "Metadata/Items/Currency/OmenOnChaosLowestLevelMod": {
+  "n": "Omen of Whittling"
+ },
+ "Metadata/Items/Currency/OmenOnExaltAddPrefixes": {
+  "n": "Omen of Sinistral Exaltation"
+ },
+ "Metadata/Items/Currency/OmenOnExaltAddSuffixes": {
+  "n": "Omen of Dextral Exaltation"
+ },
+ "Metadata/Items/Currency/OmenOnExaltAddTwoMods": {
+  "n": "Omen of Greater Exaltation"
+ }
+}
